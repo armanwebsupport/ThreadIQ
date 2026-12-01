@@ -24,7 +24,7 @@ async function route(){const h=(location.hash||'#home').slice(1),[p,arg]=h.split
   const tab=['vehicle-add','vehicle','vehicle-edit'].includes(p)?'vehicles':['inspection','inspection-view'].includes(p)?'history':['home','vehicles','analytics','history'].includes(p)?p:'more';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===tab));
   $('#view').innerHTML='';
-  const R={home,vehicles,'vehicle-add':vAdd,vehicle:vDetail,inspection,history:inspHistory,replacement,rotation,maintenance,'maintenance-add':maintenanceForm,jobcard:jobCard,'inspection-view':inspView,more,settings,inventory,tyre:tyreView,'tyre-add':tyreForm,alerts:alertsView,analytics,reports,report:reportView,pressure,'tyre-edit':tyreEdit,'vehicle-edit':vehicleEdit};
+  const R={home,vehicles,'vehicle-add':vAdd,vehicle:vDetail,inspection,history:inspHistory,replacement,rotation,maintenance,'maintenance-add':maintenanceForm,jobcard:jobCard,'inspection-view':inspView,more,settings,inventory,tyre:tyreView,'tyre-add':tyreForm,alerts:alertsView,analytics,reports,report:reportView,pressure,'tyre-edit':tyreEdit,'vehicle-edit':vehicleEdit,import:importView};
   const L={inspection:'Inspection|Phase 3',analytics:'Analytics|Phase 5',inventory:'Tyre Inventory|Phase 2',replacement:'Replacement|Phase 4',rotation:'Rotation|Phase 4',reports:'Reports|Phase 5',history:'Inspection History|Phase 3',maintenance:'Maintenance|Phase 4',pressure:'Pressure Monitoring|Phase 3'};
   try{if(R[p])await R[p](arg);else if(L[p])soon(...L[p].split('|'));else go('home')}catch(e){showErr(e)}finally{curHash=key;navBusy=false;if(typeof refreshBell==='function')refreshBell();scrollTo(0,restore);if(restore)[60,200,500].forEach(ms=>setTimeout(()=>{if(curHash===key&&Math.abs(scrollY-restore)>4)scrollTo(0,restore)},ms))}}
 
@@ -55,8 +55,8 @@ function vAdd(){const d=draft,opt=a=>a.map(x=>`<option>${x}</option>`).join('');
     await DB.put('vehicles',v);draft={axles:[...PRESETS[6]],cat:'t6',photo:''};toast('Vehicle saved');go('vehicle/'+v.id)}}
 async function archiveV(id){if(!confirm('Archive this vehicle? Its history will be kept.'))return;const v=await DB.get('vehicles',id);v.active=false;await DB.put('vehicles',v);toast('Archived');go('vehicles')}
 async function backup(){const d=await DB.exportAll();d.profile=prof();d.settings=cfg();const txt=JSON.stringify(d,null,1),name='threadiq-backup-'+localISO().slice(0,10)+'.json',P=(window.Capacitor&&Capacitor.Plugins)||{};
-  try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ThreadIQ Backup',text:'ThreadIQ backup '+name,url:r.uri,dialogTitle:'Where do you want to save the backup?'});return}
-  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));el.download=name;el.click()}catch(x){if(!/cancel/i.test(x.message||''))toast('Backup fail: '+(x.message||x))}}
+  try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ThreadIQ Backup',text:'ThreadIQ backup '+name,url:r.uri,dialogTitle:'Where do you want to save the backup?'});markBackup();return}
+  const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));el.download=name;el.click();markBackup()}catch(x){if(!/cancel/i.test(x.message||''))toast('Backup fail: '+(x.message||x))}}
 boot();
 
 /* Android hardware back button (Capacitor App plugin). Inner pages go back to parent/home; Home needs a double press to exit. */
@@ -64,4 +64,4 @@ boot();
 A.addListener('backButton',()=>{const h=(location.hash||'#home').slice(1).split('/')[0];
  if(!$('#register').classList.contains('hidden')||$('#nav').classList.contains('hidden'))return A.exitApp();
  if(h==='home'||h===''){if(Date.now()-last<2000)return A.exitApp();last=Date.now();return toast('Press back again to exit')}
- if(h==='inspection'&&window.insBack&&insBack())return;if(['tyre','tyre-add','inspection-view','jobcard','report','tyre-edit','vehicle-edit'].includes(h))return history.back();goBackTo(['vehicle','vehicle-add'].includes(h)?'vehicles':'home')})})();
+ if(h==='inspection'&&window.insBack&&insBack())return;if(['tyre','tyre-add','inspection-view','jobcard','report','tyre-edit','vehicle-edit','import'].includes(h))return history.back();goBackTo(['vehicle','vehicle-add'].includes(h)?'vehicles':'home')})})();

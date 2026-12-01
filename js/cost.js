@@ -1,0 +1,29 @@
+/* Part 1: cost (rupees) and life calculations: cost per KM / hour, tread wear rate, KM left, brand comparison */
+const inr=(n,d=0)=>(n==null||n===''||isNaN(+n))?'—':'₹'+(+n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const numF=id=>{const el=$('#'+id);if(!el)return null;const x=el.value.trim().replace(/[,₹\s]/g,'');return x===''||isNaN(+x)?null:+x};
+const kvRow=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1b3f70"><span class="mut">${k}</span><b style="text-align:right">${v}</b></div>`;
+function tyreCost(t,jobs){const hv=x=>x!=null&&x!=='',price=hv(t.price)?+t.price:null,rep=(jobs||[]).filter(j=>j.tyreId===t.id&&j.status==='Completed'&&hv(j.cost)).reduce((a,j)=>a+ +j.cost,0),salv=hv(t.salvage)?+t.salvage:0;return{price,rep,salv,total:price==null?null:price+rep-salv}}
+/* tread wear: initial tread (or first inspection) -> latest inspection, against the KM the tyre had run at that point */
+function wearOf(t,L,ins){const pts=[];(ins||[]).filter(i=>i.status==='Completed').forEach(i=>{const e=(i.entries||[]).find(x=>x.tyreId===t.id);if(!e||e.treadCurrent==null||e.treadCurrent==='')return;const d=String(i.dateTime).slice(0,10);let run=0,found=false;
+    for(const s of L.stints){if(s.f.vehicleId===i.vehicleId&&d>=s.fromDate&&(s.open||d<=s.toDate)){run+=(i.km!=null&&s.fromKm!=null)?Math.max(0,i.km-s.fromKm):0;found=true;break}run+=s.km}
+    if(found)pts.push({d,tread:+e.treadCurrent,run})});
+  pts.sort((a,b)=>a.run-b.run||a.d.localeCompare(b.d));const last=pts[pts.length-1];let p0=null;
+  if(t.initialTread!=null&&t.initialTread!==''&&L.stints.length)p0={tread:+t.initialTread,run:0};else if(pts.length>1)p0=pts[0];
+  if(!last||!p0||last.run-p0.run<=0)return null;return{rate:(p0.tread-last.tread)/(last.run-p0.run)*1000,last,p0}}
+async function costCard(t,L){const [jobs,ins]=await Promise.all([DB.all('maintenance'),DB.all('inspections')]),c=tyreCost(t,jobs),w=wearOf(t,L,ins),sd=stdFor(t.size),has=x=>x!=null&&x!=='',km=L.total.km,hrs=L.total.hrs,sfx=t.vehicleId?' (so far)':'';
+  const perKm=c.total!=null&&km>0?c.total/km:null,perHr=c.total!=null&&hrs>0?c.total/hrs:null,min=sd&&has(sd.minTread)?+sd.minTread:null;let est='';
+  if(w&&w.rate>0){est+=kvRow('Tread wear',`${w.rate.toFixed(2)} mm per 1,000 KM`);
+    if(min!=null&&has(t.initialTread))est+=kvRow('Estimated total life',`${Math.round((+t.initialTread-min)/w.rate*1000).toLocaleString('en-IN')} KM`);
+    if(min!=null){const left=(w.last.tread-min)/w.rate*1000-(t.vehicleId?Math.max(0,km-w.last.run):0);est+=kvRow('Estimated KM left',left>0?`${Math.round(left).toLocaleString('en-IN')} KM to ${min} mm`:'<span style="color:var(--bad)">At or below the minimum tread</span>')}
+    else est+=kvRow('Estimated KM left','<span class="mut">Set the minimum tread for this size in Settings</span>')}
+  else if(w)est+=kvRow('Tread wear','No wear measured yet');else est+=kvRow('Tread wear','<span class="mut">Needs the initial tread and an inspection</span>');
+  return`<h3>Cost &amp; Life</h3><div class="card">${kvRow('Purchase price',c.price!=null?inr(c.price):'<span class="mut">Not entered (add it in Edit Tyre)</span>')}${kvRow('Repairs / maintenance',inr(c.rep))}${c.salv?kvRow('Scrap / resale value','− '+inr(c.salv)):''}${kvRow('Total cost',inr(c.total))}
+  ${kvRow('Cost per KM'+sfx,perKm!=null?inr(perKm,2)+' / KM':'—')}${kvRow('Cost per hour'+sfx,perHr!=null?inr(perHr,2)+' / hr':'—')}${est}<div class="mut" style="margin-top:8px">Wear and KM-left are estimates from past inspections. Real wear is not always even.</div></div>`}
+/* brand + size comparison (sum of cost / sum of KM, only tyres with a price and KM) */
+function brandRows(D){const g={};D.ty.forEach(t=>{const L=lifeOf(t,D.fts,D.vs),c=tyreCost(t,D.jobs),k=(t.brand||'—')+'|'+(t.size||'—'),x=g[k]||(g[k]={brand:t.brand||'—',size:t.size||'—',n:0,sc:0,km:0,cost:0,kmP:0,p:0});x.n++;x.km+=L.total.km;if(t.status==='Scrapped')x.sc++;if(c.total!=null&&L.total.km>0){x.p++;x.cost+=c.total;x.kmP+=L.total.km}});
+  return Object.values(g).sort((a,b)=>b.km-a.km).map(x=>[x.brand,x.size,x.n,x.sc,Math.round(x.km),x.n?Math.round(x.km/x.n):0,x.p?Math.round(x.cost):'',x.kmP?+(x.cost/x.kmP).toFixed(2):''])}
+async function costBlock(scope){const [vs,fts,jobs]=await Promise.all([DB.all('vehicles'),DB.all('fitments'),DB.all('maintenance')]);let spend=0,rep=0,ck=0,kk=0;
+  scope.forEach(t=>{const c=tyreCost(t,jobs),L=lifeOf(t,fts,vs);if(c.price!=null)spend+=c.price;rep+=c.rep;if(c.total!=null&&L.total.km>0){ck+=c.total;kk+=L.total.km}});
+  const rows=brandRows({ty:scope,fts,vs,jobs}).filter(r=>r[7]!=='').slice(0,8);
+  return`<h3>Cost &amp; Life</h3><div class="stats"><div class="stat"><b>${inr(spend)}</b><span>Tyre purchases</span></div><div class="stat"><b>${inr(rep)}</b><span>Repairs / maintenance</span></div><div class="stat"><b>${kk>0?inr(ck/kk,2):'—'}</b><span>Cost per KM (priced tyres)</span></div></div>
+  <div class="card"><h3 style="margin-top:0">Brand &amp; Size Comparison</h3>${rows.length?`<div style="overflow-x:auto"><table style="border-collapse:collapse;font-size:.78rem;white-space:nowrap;width:100%"><tr>${['Brand','Size','Tyres','Avg KM','₹ / KM'].map(h=>`<th style="text-align:left;padding:6px 8px;color:var(--cyan)">${h}</th>`).join('')}</tr>${rows.map(r=>`<tr><td style="padding:6px 8px;border-bottom:1px solid #1b3f70">${esc(r[0])}</td><td style="padding:6px 8px;border-bottom:1px solid #1b3f70">${esc(r[1])}</td><td style="padding:6px 8px;border-bottom:1px solid #1b3f70">${r[2]}</td><td style="padding:6px 8px;border-bottom:1px solid #1b3f70">${r[5].toLocaleString('en-IN')}</td><td style="padding:6px 8px;border-bottom:1px solid #1b3f70"><b>${inr(r[7],2)}</b></td></tr>`).join('')}</table></div>`:'<span class="mut">Enter purchase prices (Edit Tyre) to compare brands. Only tyres with a price and some KM are counted.</span>'}</div>`}

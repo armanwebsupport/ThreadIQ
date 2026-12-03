@@ -1,4 +1,4 @@
-# ThreadIQ v1.1 – Track. Inspect. Manage.
+# ThreadIQ v1.2 – Track. Inspect. Manage.
 Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB, Capacitor Android APK built by GitHub Actions). Works offline; all data stays on the phone.
 
 ## Main features
@@ -14,6 +14,11 @@ Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB
 - **Data safety:** last backup and changes since it are shown; a Home banner reminds you (default every 7 days, changeable in Settings); before a restore or import the app keeps a safety copy you can undo from Settings
 - **Cost and life (rupees):** purchase price per tyre, repair cost on job cards, scrap value; cost per KM and per hour, tread wear per 1,000 KM, estimated life and KM left (needs the minimum tread of the size from Settings); brand and size comparison in Analytics; two new reports
 - **Bulk import (CSV):** Settings > Bulk Import. Templates for vehicles and tyres (with fitment history from old registers). Everything is checked first, bad rows are listed and can be downloaded, and nothing is saved until you confirm
+
+## New in v1.2 (Phase 7, Part 2)
+- **Fast inspection:** after you pick the vehicle, the tyres open one after another in position order (Save & Next). Progress bar, Skip, Copy last inspection, Copy previous tyre, Enter moves to the next box, and the draft is saved after every tyre
+- **Login and roles:** optional. Settings > Users & Login. Admin / Technician / Viewer with a PIN each, auto-lock, a recovery code for the Admin, and an Activity Log of who did what. The signed-in name is used as the inspector on everything
+- Login protects against mistakes and casual use. It is not a replacement for a server: someone with the phone can still uninstall the app or open a backup file
 
 ## Build the APK (GitHub Actions)
 1. Upload all files to the repo root (keep folders: `css`, `js`, `assets`, `.github/workflows`).

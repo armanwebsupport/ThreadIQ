@@ -29,3 +29,5 @@ header#top{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:li
 nav#nav{background:linear-gradient(180deg,#0a2146,#061a36);border-top:1px solid #1b4a8a;padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
 nav#nav a{margin:0;padding:7px 2px 5px;color:#9bb4d6;border-radius:16px 16px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:inherit}
 nav#nav a small{font-size:.72rem;font-weight:600}nav#nav a.on{color:#2d9bff;background:linear-gradient(180deg,#123e7a,#0a2a55);box-shadow:0 -2px 14px #1d7fe655}
+#lock{position:fixed;inset:0;z-index:150;background:radial-gradient(circle at 50% -8%,#0b2c5e 0,#061A36 45%,#040f22 100%);overflow:auto;display:flex;justify-content:center}
+#lock .lbox{width:100%;max-width:420px;padding:calc(48px + env(safe-area-inset-top)) 20px 30px;text-align:center}#lock .card{text-align:left}#lock .veh{cursor:pointer}

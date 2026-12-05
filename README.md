@@ -18,6 +18,7 @@ Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB
 ## New in v1.2 (Phase 7, Part 2)
 - **Fast inspection:** after you pick the vehicle, the tyres open one after another in position order (Save & Next). Progress bar, Skip, Copy last inspection, Copy previous tyre, Enter moves to the next box, and the draft is saved after every tyre
 - **Login and roles:** optional. Settings > Users & Login. Admin / Technician / Viewer with a PIN each, auto-lock, a recovery code for the Admin, and an Activity Log of who did what. The signed-in name is used as the inspector on everything
+- **Tyre map:** every wheel shows its tread (mm, top) and pressure (PSI, bottom). The values come from the newest inspection, or from the tyre details you entered (initial tread, pressure now). Dark red = outside your size standard
 - Login protects against mistakes and casual use. It is not a replacement for a server: someone with the phone can still uninstall the app or open a backup file
 
 ## Build the APK (GitHub Actions)

@@ -16,9 +16,9 @@ header#top{padding:calc(12px + env(safe-area-inset-top)) 16px 12px;background:li
 .t4.alert{border-color:#f0445299;background:linear-gradient(160deg,#2b1634,#1a1236)}.dot2{position:absolute;top:8px;right:9px;width:15px;height:15px;border-radius:50%;background:var(--bad);color:#fff;font-size:.62rem;font-weight:800;font-style:normal;display:flex;align-items:center;justify-content:center}
 .chead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700;font-size:1.02rem}.chead span{display:flex;align-items:center;gap:8px}.chead span .ic{color:#35c7ff}
 .chead a{color:#35c7ff;font-size:.82rem;font-weight:600;display:flex;align-items:center;gap:4px;cursor:pointer}
-.hcard{padding:14px 14px 10px}.hc{display:grid;grid-template-columns:150px 1fr;gap:6px;align-items:center}
+.hcard{padding:14px 12px 10px;overflow:hidden}.hc{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:6px;align-items:center}
 .gauge{position:relative}.gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px}.gc .ic{color:#6f88ad;margin-bottom:0}.gc b{font-size:2rem;line-height:1}.gc b small{font-size:1.1rem}.gc span{font-size:.7rem;color:#b9cfee;margin-top:2px}
-.lg2{border-left:1px solid #24508a;padding-left:12px}.lg2>div{display:flex;align-items:center;gap:8px;font-size:.9rem;padding:7px 0}.lg2 b{margin-left:auto}.lg2 small{width:40px;text-align:right;color:#9bb4d6}
+.lg2{border-left:1px solid #24508a;padding-left:12px;min-width:0}.lg2>div{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:6px;font-size:.88rem;padding:7px 0}.lg2 .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lg2 b{text-align:right}.lg2 small{min-width:36px;text-align:right;color:#9bb4d6}
 .qt{min-height:88px;padding:11px 2px 9px;font-size:.74rem;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
 .qt::after{content:'';display:block;height:3px;width:46%;border-radius:3px;background:var(--c)}.qt[style*="--nb"]::after{display:none}
 .flc{padding:12px 12px 6px}.fl{display:flex;gap:12px;border-radius:14px;overflow:hidden;margin-bottom:10px;background:#0a2347;border:1px solid #1b4a8a66;cursor:pointer}
@@ -31,3 +31,9 @@ nav#nav a{margin:0;padding:7px 2px 5px;color:#9bb4d6;border-radius:16px 16px 0 0
 nav#nav a small{font-size:.72rem;font-weight:600}nav#nav a.on{color:#2d9bff;background:linear-gradient(180deg,#123e7a,#0a2a55);box-shadow:0 -2px 14px #1d7fe655}
 #lock{position:fixed;inset:0;z-index:150;background:radial-gradient(circle at 50% -8%,#0b2c5e 0,#061A36 45%,#040f22 100%);overflow:auto;display:flex;justify-content:center}
 #lock .lbox{width:100%;max-width:420px;padding:calc(48px + env(safe-area-inset-top)) 20px 30px;text-align:center}#lock .card{text-align:left}#lock .veh{cursor:pointer}
+
+/* small phones / big text: gauge on top, legend below, nothing leaves the card */
+@media(max-width:380px){.hc{grid-template-columns:minmax(0,1fr)}.gauge{width:min(190px,64%);margin:0 auto}.lg2{border-left:0;padding-left:0;border-top:1px solid #24508a;margin-top:6px;padding-top:6px}}
+/* tiles never push the page wider than the screen */
+.st4,.qg{grid-template-columns:repeat(4,minmax(0,1fr))}.t4,.qt{min-width:0}.t4 span,.qt span{max-width:100%;text-align:center;overflow-wrap:anywhere;line-height:1.15}.t4 b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:380px){.qg{grid-template-columns:repeat(3,minmax(0,1fr))}}

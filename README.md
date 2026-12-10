@@ -1,4 +1,4 @@
-# ThreadIQ v1.3 – Track. Inspect. Manage.
+# ThreadIQ v2.0 – Track. Inspect. Manage.
 Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB, Capacitor Android APK built by GitHub Actions). Works offline; all data stays on the phone.
 
 ## Main features
@@ -26,6 +26,17 @@ Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB
 - Purchase date removed from tyre forms, tyre page, reports and the CSV import (old values stay hidden in the data, nothing is deleted)
 - Physical Condition no longer lists the wear options (Shoulder, Irregular, Uneven Wear)
 - Home: Tyre Health Overview and the quick tiles stay inside the screen on small phones and with large text
+
+## New in v2.0
+- **New design** (Home, header, bottom bar Home / Fleet / Scan / Reports / Settings). The centre button opens Search & Scan; older pages are under Home > Quick Actions > View All (More)
+- **Layered structure:** App -> Business Logic (`js/logic.js`) -> Data Access Layer (`js/dal.js`: checks + transactions) -> Local Database (IndexedDB). Rotation, replacement, fit/remove, inspection completion and vehicle delete are single transactions: saved fully or not at all. Two tyres can never hold one wheel position
+- **Sync layer prepared** (`js/sync.js`): every changed record is listed in a local outbox for a future Supabase connection. Nothing is uploaded today
+- **Vehicle number + code** is shown everywhere (lists, history, alerts, job cards, reports get a Vehicle Code column)
+- **Search everywhere:** vehicle / tyre pickers (fit, rotation, replacement, inspection, maintenance, analytics, reports) search by vehicle number, code or tyre number, with camera scan. Typing a tyre number also finds the vehicle it is fitted on
+- **Fleet > Archived:** Restore or Delete. Delete frees the number to register again; tyres go back to store, history is kept (or remove the vehicle's own records too)
+- **Automatic map signals:** green / yellow / red from tread, pressure, damage, valve, rim, nut and the inspector's choice (the worse one wins); white = not inspected; dotted = empty wheel. Limits come from your Settings
+- **Login stays** until you sign out. Auto-lock is optional (Users & Login), off by default
+- **Tyre Library:** save brand, model, size, pattern, price once; pick it when adding tyres. "Save & Add Next Tyre" for many tyres of one model. Tap an empty wheel to fit a tyre already in store
 
 ## Build the APK (GitHub Actions)
 1. Upload all files to the repo root (keep folders: `css`, `js`, `assets`, `.github/workflows`).

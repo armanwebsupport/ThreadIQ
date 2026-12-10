@@ -9,7 +9,7 @@ let draft={axles:[...PRESETS[6]],cat:'t6',photo:''};
 const HEALTHY=['Good','Satisfactory'],CRIT=['Critical','Unserviceable'];
 
 async function boot(){
-  await DB.open();if('serviceWorker'in navigator){const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
+  await DB.open();await loadVC();if('serviceWorker'in navigator){const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
     if(native){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}else navigator.serviceWorker.register('sw.js').catch(()=>{})}
   setTimeout(()=>{$('#preloader').style.opacity=0;setTimeout(()=>$('#preloader').remove(),500);prof()?gate(start):register()},1900)}
 function register(){const r=$('#register');r.classList.remove('hidden');r.style.cssText='padding:30px 18px;max-width:480px;margin:auto';
@@ -21,10 +21,10 @@ const soon=(t,ph)=>{$('#view').innerHTML=`<h2>${t}</h2><div class="card mut">Thi
 function showErr(e){console.error(e);$('#view').innerHTML=`<h2>Something went wrong</h2><div class="card"><div style="color:var(--bad)">${esc((e&&e.message)||e)}</div><div class="mut" style="margin-top:8px">This page could not be opened. Go back and try again. If it keeps happening, send a screenshot of this message.</div><button class="btn" style="margin-top:10px" onclick="history.back()">Go Back</button></div>`}
 window.addEventListener('unhandledrejection',e=>{try{toast('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
 async function route(){const h=(location.hash||'#home').slice(1),[p,arg]=h.split('/'),key='#'+h,restore=navFwd?0:(SP[key]||0);navFwd=false;navBusy=true;
-  const tab=['vehicle-add','vehicle','vehicle-edit'].includes(p)?'vehicles':['inspection','inspection-view'].includes(p)?'history':['home','vehicles','analytics','history'].includes(p)?p:'more';
+  const tab=['vehicles','vehicle-add','vehicle','vehicle-edit','fit'].includes(p)?'vehicles':p==='find'?'find':['reports','report'].includes(p)?'reports':['settings','import','users','activity','account'].includes(p)?'settings':p==='home'?'home':'';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===tab));
   $('#view').innerHTML='';
-  const R={home,vehicles,'vehicle-add':vAdd,vehicle:vDetail,inspection,history:inspHistory,replacement,rotation,maintenance,'maintenance-add':maintenanceForm,jobcard:jobCard,'inspection-view':inspView,more,settings,inventory,tyre:tyreView,'tyre-add':tyreForm,alerts:alertsView,analytics,reports,report:reportView,pressure,'tyre-edit':tyreEdit,'vehicle-edit':vehicleEdit,import:importView,account:accountView,users:usersView,activity:activityView};
+  const R={home,vehicles,'vehicle-add':vAdd,vehicle:vDetail,inspection,history:inspHistory,replacement,rotation,maintenance,'maintenance-add':maintenanceForm,jobcard:jobCard,'inspection-view':inspView,more,settings,inventory,tyre:tyreView,'tyre-add':tyreForm,alerts:alertsView,analytics,reports,report:reportView,pressure,'tyre-edit':tyreEdit,'vehicle-edit':vehicleEdit,import:importView,account:accountView,users:usersView,activity:activityView,library,'library-add':libForm,'library-edit':libForm,fit:fitPage,find:findView,recent:recentView};
   const L={inspection:'Inspection|Phase 3',analytics:'Analytics|Phase 5',inventory:'Tyre Inventory|Phase 2',replacement:'Replacement|Phase 4',rotation:'Rotation|Phase 4',reports:'Reports|Phase 5',history:'Inspection History|Phase 3',maintenance:'Maintenance|Phase 4',pressure:'Pressure Monitoring|Phase 3'};
   try{if(typeof routeBlocked==='function'&&routeBlocked(p))deniedPage();else if(R[p])await R[p](arg);else if(L[p])soon(...L[p].split('|'));else go('home')}catch(e){showErr(e)}finally{curHash=key;navBusy=false;if(typeof refreshBell==='function')refreshBell();scrollTo(0,restore);if(restore)[60,200,500].forEach(ms=>setTimeout(()=>{if(curHash===key&&Math.abs(scrollY-restore)>4)scrollTo(0,restore)},ms))}}
 
@@ -52,8 +52,8 @@ function vAdd(){const d=draft,opt=a=>a.map(x=>`<option>${x}</option>`).join('');
     if(all.some(v=>normReg(v.reg)===normReg(reg)))return toast('This registration number is already saved');
     const code=$('#vcode').value.trim();if(code&&all.some(v=>v.code&&normReg(v.code)===normReg(code)))return toast('This vehicle code is already used');
     const v={id:await DB.nextId('VH',4),reg,code,make:$('#make').value,model:$('#model').value.trim(),category:d.cat,axles:[...d.axles],wheels:wheelsOf(d.axles),vtype:$('#vtype').value,chassis:$('#chas').value,location:$('#loc').value,company:$('#comp').value,photo:d.photo,odo:+$('#km').value||0,hours:+$('#eh').value||0,regDate:$('#dor').value,active:true,created:new Date().toISOString(),createdBy:prof().name};
-    await DB.put('vehicles',v);draft={axles:[...PRESETS[6]],cat:'t6',photo:''};toast('Vehicle saved');go('vehicle/'+v.id)}}
-async function archiveV(id){if(!confirm('Archive this vehicle? Its history will be kept.'))return;const v=await DB.get('vehicles',id);v.active=false;await DB.put('vehicles',v);toast('Archived');go('vehicles')}
+    try{await DB.put('vehicles',v)}catch(x){return toast(x.message)}draft={axles:[...PRESETS[6]],cat:'t6',photo:''};toast('Vehicle saved');go('vehicle/'+v.id)}}
+async function archiveV(id){if(!confirm('Archive this vehicle? Its history will be kept. You can restore or delete it later from Fleet > Archived.'))return;try{await Logic.setActive(id,false)}catch(x){return toast(x.message)}toast('Archived');vTab='active';go('vehicles')}
 async function backup(){const d=await DB.exportAll();d.profile=prof();d.settings=cfg();const txt=JSON.stringify(d,null,1),name='threadiq-backup-'+localISO().slice(0,10)+'.json',P=(window.Capacitor&&Capacitor.Plugins)||{};
   try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ThreadIQ Backup',text:'ThreadIQ backup '+name,url:r.uri,dialogTitle:'Where do you want to save the backup?'});markBackup();return}
   const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));el.download=name;el.click();markBackup()}catch(x){if(!/cancel/i.test(x.message||''))toast('Backup fail: '+(x.message||x))}}
@@ -64,4 +64,4 @@ boot();
 A.addListener('backButton',()=>{const h=(location.hash||'#home').slice(1).split('/')[0];
  if(!$('#register').classList.contains('hidden')||!$('#lock').classList.contains('hidden')||$('#nav').classList.contains('hidden'))return A.exitApp();
  if(h==='home'||h===''){if(Date.now()-last<2000)return A.exitApp();last=Date.now();return toast('Press back again to exit')}
- if(h==='inspection'&&window.insBack&&insBack())return;if(['tyre','tyre-add','inspection-view','jobcard','report','tyre-edit','vehicle-edit','import','users','activity','account'].includes(h))return history.back();goBackTo(['vehicle','vehicle-add'].includes(h)?'vehicles':'home')})})();
+ if(h==='inspection'&&window.insBack&&insBack())return;if(['tyre','tyre-add','inspection-view','jobcard','report','tyre-edit','vehicle-edit','import','users','activity','account','library-add','library-edit','fit','recent','find'].includes(h))return history.back();goBackTo(['vehicle','vehicle-add'].includes(h)?'vehicles':'home')})})();

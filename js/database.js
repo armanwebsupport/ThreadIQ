@@ -29,12 +29,12 @@ const DB=(()=>{
       for(const [s,v,op] of touched){if(NOSYNC.has(s)||!v)continue;const rid=v.id,k=s+'|'+rid;if(seen.has(k)&&op==='put')continue;seen.add(k);await rq(ob.put({id:k,store:s,rid,op,at}))}
     }catch(e){failed=true;try{t.abort()}catch(_){}no(e)}})()});
   const nextId=(prefix,pad)=>tx([],x=>x.nextId(prefix,pad));
-  const exportAll=async()=>{const o={app:'ThreadIQ',version:2,exported:new Date().toISOString()};for(const s of STORES){let r=await run(s,'readonly',x=>x.getAll());if(s==='meta')r=r.filter(x=>x.key!=='snapshot');o[s]=r}return o};
+  const exportAll=async()=>{const o={app:'ThreadIQ',version:2,exported:new Date().toISOString()};for(const s of STORES){let r=await run(s,'readonly',x=>x.getAll());if(s==='meta')r=r.filter(x=>x.key!=='snapshot'&&x.key!=='session');o[s]=r}return o};
   const check=d=>{if(!d||d.app!=='ThreadIQ')throw new Error('This is not a ThreadIQ backup file');if(!Array.isArray(d.maintenance))d.maintenance=[];if(!Array.isArray(d.tyreModels))d.tyreModels=[];if(!Array.isArray(d.audit)){d.audit=[];d.__keepAudit=true}if(!Array.isArray(d.users)){d.users=[];d.__keepUsers=true}for(const s of STORES)if(!Array.isArray(d[s]))throw new Error('Backup file is incomplete ('+s+' missing)');return d};
   const write=async d=>{const keep=await run('meta','readonly',o=>o.get('snapshot')),kAuth=d.__keepUsers?await run('meta','readonly',o=>o.get('auth')):null,kUsers=d.__keepUsers?await run('users','readonly',x=>x.getAll()):null,kAudit=d.__keepAudit?await run('audit','readonly',x=>x.getAll()):null;
     for(const s of STORES){await run(s,'readwrite',x=>x.clear());for(const r of d[s])await run(s,'readwrite',x=>x.put(r))}
     if(keep)await run('meta','readwrite',o=>o.put(keep));if(kAuth)await run('meta','readwrite',o=>o.put(kAuth));for(const u of kUsers||[])await run('users','readwrite',x=>x.put(u));for(const a of kAudit||[])await run('audit','readwrite',x=>x.put(a));
-    await run('outbox','readwrite',x=>x.clear());if(typeof Sync!=='undefined')await Sync.markAll();if(typeof loadVC==='function')await loadVC()};
+    await run('outbox','readwrite',x=>x.clear());if(typeof Sync!=='undefined')await Sync.markAll();if(typeof loadVC==='function')await loadVC();if(typeof normalizeData==='function')await normalizeData(true)};
   const importAll=async d=>{check(d);const snap=await exportAll();try{await write(d)}catch(e){await write(snap);throw new Error('Restore failed. Your previous data was kept')}};
   /* safety copy: one copy of all data kept inside the app before a restore / import, so it can be undone */
   const snapshot=async label=>{const data=await exportAll();delete data.users;delete data.audit;data.meta=data.meta.filter(x=>x.key!=='auth');await run('meta','readwrite',o=>o.put({key:'snapshot',at:new Date().toISOString(),label,counts:{vehicles:data.vehicles.length,tyres:data.tyres.length,inspections:data.inspections.length},data}))};

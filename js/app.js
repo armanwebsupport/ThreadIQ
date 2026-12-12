@@ -2,14 +2,16 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 const prof=()=>{const p=JSON.parse(localStorage.getItem('tiq_profile')||'null');return p&&window.__user?{...p,name:window.__user.name}:p};
-let navFwd=true,navBusy=false,curHash='';const SP={};
+let navFwd=true,navBusy=false,curHash='',navReset=false;const SP={},NS=[];  /* NS = pages we came from, so Back returns to the page you opened this one from */
 const go=r=>{if(location.hash!=='#'+r)navFwd=true;location.hash=r},goBackTo=r=>{navFwd=false;location.hash=r};
+const goTab=r=>{if(location.hash==='#'+r||(r==='home'&&!location.hash)){NS.length=0;return route()}navReset=true;go(r)};
+const goBack=()=>{const p=NS.pop();goBackTo(p?p.slice(1):'home')};
 addEventListener('scroll',()=>{if(!navBusy&&curHash)SP[curHash]=window.scrollY},{passive:true});
 let draft={axles:[...PRESETS[6]],cat:'t6',photo:''};
 const HEALTHY=['Good','Satisfactory'],CRIT=['Critical','Unserviceable'];
 
 async function boot(){
-  await DB.open();await loadVC();if('serviceWorker'in navigator){const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
+  await DB.open();await loadVC();await normalizeData();await loadCanon();if('serviceWorker'in navigator){const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
     if(native){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}else navigator.serviceWorker.register('sw.js').catch(()=>{})}
   setTimeout(()=>{$('#preloader').style.opacity=0;setTimeout(()=>$('#preloader').remove(),500);prof()?gate(start):register()},1900)}
 function register(){const r=$('#register');r.classList.remove('hidden');r.style.cssText='padding:30px 18px;max-width:480px;margin:auto';
@@ -20,7 +22,8 @@ function start(){chrome();['#top','#nav'].forEach(s=>$(s).classList.remove('hidd
 const soon=(t,ph)=>{$('#view').innerHTML=`<h2>${t}</h2><div class="card mut">This module is coming in ${ph}.</div>`};
 function showErr(e){console.error(e);$('#view').innerHTML=`<h2>Something went wrong</h2><div class="card"><div style="color:var(--bad)">${esc((e&&e.message)||e)}</div><div class="mut" style="margin-top:8px">This page could not be opened. Go back and try again. If it keeps happening, send a screenshot of this message.</div><button class="btn" style="margin-top:10px" onclick="history.back()">Go Back</button></div>`}
 window.addEventListener('unhandledrejection',e=>{try{toast('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
-async function route(){const h=(location.hash||'#home').slice(1),[p,arg]=h.split('/'),key='#'+h,restore=navFwd?0:(SP[key]||0);navFwd=false;navBusy=true;
+async function route(){document.querySelectorAll('.pkov').forEach(e=>e.remove());document.body.classList.remove('pkopen');const h=(location.hash||'#home').slice(1),[p,arg]=h.split('/'),key='#'+h,restore=navFwd?0:(SP[key]||0);
+  if(navReset){NS.length=0;navReset=false}else if(navFwd){if(curHash&&curHash!==key)NS.push(curHash)}else if(NS[NS.length-1]===key)NS.pop();navFwd=false;navBusy=true;
   const tab=['vehicles','vehicle-add','vehicle','vehicle-edit','fit'].includes(p)?'vehicles':p==='find'?'find':['reports','report'].includes(p)?'reports':['settings','import','users','activity','account'].includes(p)?'settings':p==='home'?'home':'';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===tab));
   $('#view').innerHTML='';
@@ -64,4 +67,4 @@ boot();
 A.addListener('backButton',()=>{const h=(location.hash||'#home').slice(1).split('/')[0];
  if(!$('#register').classList.contains('hidden')||!$('#lock').classList.contains('hidden')||$('#nav').classList.contains('hidden'))return A.exitApp();
  if(h==='home'||h===''){if(Date.now()-last<2000)return A.exitApp();last=Date.now();return toast('Press back again to exit')}
- if(h==='inspection'&&window.insBack&&insBack())return;if(['tyre','tyre-add','inspection-view','jobcard','report','tyre-edit','vehicle-edit','import','users','activity','account','library-add','library-edit','fit','recent','find'].includes(h))return history.back();goBackTo(['vehicle','vehicle-add'].includes(h)?'vehicles':'home')})})();
+ if(h==='inspection'&&window.insBack&&insBack())return;const ov=document.querySelector('.pkov');if(ov){ov.__close?ov.__close():ov.remove();document.body.classList.remove('pkopen');return}goBack()})})();

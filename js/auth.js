@@ -21,8 +21,8 @@ function auditHook(s,v){if(window.__noAudit||!AU[s]||!v)return;const k=s+'|'+v.i
 /* ---- lock screen ---- */
 const failInfo=()=>JSON.parse(localStorage.getItem('tiq_fail')||'{"n":0,"until":0}');
 /* Login stays until you sign out yourself: the signed-in user is remembered on this phone (user id only; the role is read from the saved user every time) */
-const SESS='tiq_session',saveSess=u=>{try{localStorage.setItem(SESS,u.id)}catch(e){}},clearSess=()=>{try{localStorage.removeItem(SESS)}catch(e){}};
-async function gate(next){await refreshAuth();if(authOn&&!window.__user){const id=localStorage.getItem(SESS),u=id&&await DB.get('users',id);if(u&&u.active!==false){window.__user={id:u.id,name:u.name,role:u.role};applyRole()}}if(!authOn||window.__user)return next();showLock(next)}
+const SESS='tiq_session',saveSess=u=>{try{localStorage.setItem(SESS,u.id)}catch(e){}DB.put('meta',{key:'session',uid:u.id}).catch(()=>{})},clearSess=()=>{try{localStorage.removeItem(SESS)}catch(e){}DB.del('meta','session').catch(()=>{})};
+async function gate(next){await refreshAuth();if(authOn&&!window.__user){let id=null;try{id=localStorage.getItem(SESS)}catch(e){}if(!id){const m=await DB.get('meta','session');id=m&&m.uid}const u=id&&await DB.get('users',id);if(u&&u.active!==false){window.__user={id:u.id,name:u.name,role:u.role};applyRole()}}if(!authOn||window.__user)return next();showLock(next)}
 function applyRole(){document.body.dataset.role=window.__user?__user.role:''}
 async function showLock(after){const us=(await DB.all('users')).filter(u=>u.active!==false).sort((a,b)=>a.name.localeCompare(b.name)),el=$('#lock');el.classList.remove('hidden');let pick=us.length===1?us[0]:null;
   const draw=()=>{el.innerHTML=`<div class="lbox"><div class="brand" style="font-size:2rem">Thread<span>IQ</span></div><div class="mut" style="margin:4px 0 18px">Sign in to continue</div>
@@ -41,8 +41,11 @@ function recoverUi(us,after){const el=$('#lock'),ad=us.filter(u=>u.role==='admin
     u.salt=newSalt();u.hash=await hashPin($('#rn1').value,u.salt);await DB.put('users',u);const code=newCode();await setRecovery(code);window.__user={id:u.id,name:u.name,role:u.role};saveSess(u);applyRole();logAct('Admin PIN reset with the recovery code');
     el.innerHTML=`<div class="lbox"><div class="card"><h3 style="margin-top:0">New recovery code</h3><div style="font-size:1.6rem;letter-spacing:2px;font-weight:800;color:var(--cyan)">${code}</div><div class="mut">Write it down and keep it safe. The old code no longer works.</div><br><button class="btn" id="rdone">I have written it down</button></div></div>`;$('#rdone').onclick=()=>{el.classList.add('hidden');el.innerHTML='';after&&after()}}}
 function lockNow(){if(!authOn||!window.__user)return;clearSess();window.__user=null;applyRole();showLock(()=>route())}
+/* v2.1: an old auto-lock value saved by earlier versions is cleared once (it caused surprise sign-outs); taps on camera / photo / scan / share / backup never count as leaving the app */
+if(!cfg().lockMigrated){const c0=cfg();c0.lockMinutes=null;c0.lockMigrated=true;localStorage.setItem(SKEY,JSON.stringify(c0))}
+let nativeUntil=0;document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('input[type=file],label,button,a,div[onclick]');if(el&&/file|scan|photo|camera|share|backup|export|download|\bpksc\b|fsc/i.test(el.outerHTML.slice(0,260)))nativeUntil=Date.now()+5*60000},true);
 let hiddenAt=0;const lockMin=()=>hasV(cfg().lockMinutes)?+cfg().lockMinutes:null;
-const onHide=()=>{hiddenAt=Date.now()},onShow=()=>{if(authOn&&window.__user&&hiddenAt&&lockMin()!=null&&Date.now()-hiddenAt>=lockMin()*60000)lockNow();hiddenAt=0};
+const onHide=()=>{hiddenAt=Date.now()},onShow=()=>{if(authOn&&window.__user&&hiddenAt&&lockMin()!=null&&Date.now()>nativeUntil&&Date.now()-hiddenAt>=lockMin()*60000)lockNow();hiddenAt=0};
 document.addEventListener('visibilitychange',()=>document.hidden?onHide():onShow());
 {const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener('appStateChange',s=>s.isActive?onShow():onHide())}
 const profileTap=()=>go(authOn?'account':'settings');

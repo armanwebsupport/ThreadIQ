@@ -21,13 +21,14 @@ const IC={
  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
  pulse:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
  arrow:'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
- check:'<polyline points="20 6 9 17 4 12"/>',
+ camera:'<path d="M4 8h3l1.6-2.4h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.4" r="3.6"/>',
+check:'<polyline points="20 6 9 17 4 12"/>',
 scan:'<path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><rect x="7.5" y="7.5" width="3.4" height="3.4" rx=".6"/><rect x="13.1" y="7.5" width="3.4" height="3.4" rx=".6"/><rect x="7.5" y="13.1" width="3.4" height="3.4" rx=".6"/><rect x="13.1" y="13.1" width="3.4" height="3.4" rx=".6"/>',
 book:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
 alert:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'};
 const ic=(n,s=24,w=1.8)=>`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
 const LOGO=`<svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true"><defs><linearGradient id="lgm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#0a56d6"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="#0b2c5e" stroke="url(#lgm)" stroke-width="3.2"/><circle cx="24" cy="24" r="16.2" fill="none" stroke="#35c7ff" stroke-width="1.6" stroke-dasharray="3.4 2.4" opacity=".8"/><path d="M13.5 15.5h21v5.6h-7.7V35h-5.6V21.1h-7.7z" fill="url(#lgm)"/></svg>`;
-const settingsTap=()=>go(typeof authOn!=='undefined'&&authOn&&typeof can==='function'&&!can('admin')?'account':'settings');
+const settingsTap=()=>goTab(typeof authOn!=='undefined'&&authOn&&typeof can==='function'&&!can('admin')?'account':'settings');
 function chrome(){
-  $('#top').innerHTML=`<div class="brandrow">${LOGO}<div><div class="brand">Thread<span>IQ</span></div><div class="tag">Track. Inspect. Manage.</div></div></div><div class="hicons"><button class="hb" onclick="go('alerts')" aria-label="Alerts">${ic('bell',24)}<span id="bellBadge" class="badge hidden"></span></button></div>`;
-  $('#nav').innerHTML=[['home','Home','home','go(\'home\')'],['vehicles','Fleet','truck','go(\'vehicles\')'],['find','','scan','go(\'find\')'],['reports','Reports','chart','go(\'reports\')'],['settings','Settings','gear','settingsTap()']].map(([r,l,i,f])=>r==='find'?`<a data-r="find" class="mid" onclick="${f}" aria-label="Search and scan"><span class="midc">${ic(i,30,2)}</span></a>`:`<a data-r="${r}" onclick="${f}">${ic(i,26)}<small>${l}</small></a>`).join('')}
+  $('#top').innerHTML=`<div class="brandrow">${LOGO}<div><div class="brand">Thread<span>IQ</span></div><div class="tag">Inspect. Track. Manage.</div></div></div><div class="hicons"><button class="hb" onclick="go('alerts')" aria-label="Alerts">${ic('bell',24)}<span id="bellBadge" class="badge hidden"></span></button></div>`;
+  $('#nav').innerHTML=[['home','Home','home','goTab(\'home\')'],['vehicles','Fleet','truck','goTab(\'vehicles\')'],['find','','camera','goTab(\'find\')'],['reports','Reports','chart','goTab(\'reports\')'],['settings','Settings','gear','settingsTap()']].map(([r,l,i,f])=>r==='find'?`<a data-r="find" class="mid" onclick="${f}" aria-label="Search and scan"><span class="midc">${ic(i,30,2)}</span></a>`:`<a data-r="${r}" onclick="${f}">${ic(i,26)}<small>${l}</small></a>`).join('')}

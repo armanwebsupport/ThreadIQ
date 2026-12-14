@@ -1,4 +1,4 @@
-# ThreadIQ v2.1 – Track. Inspect. Manage.
+# ThreadIQ v2.2 – Track. Inspect. Manage.
 Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB, Capacitor Android APK built by GitHub Actions). Works offline; all data stays on the phone.
 
 ## Main features
@@ -55,3 +55,10 @@ Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB
 - One spelling per brand / model / size / pattern (mrf = MRF = Mrf); old data is cleaned once at start
 - Tyre details: header card + Tyre History timeline (Fitment / Removal / Rotation / Inspection)
 - Login: session kept in two places; old auto-lock value reset; camera / photo / scan / share no longer count as leaving the app
+
+## v2.2
+- Tyre code = serial number everywhere. Old AUTO / TQ / given codes are replaced by the real serial at start and after a restore; adding a serial in Edit renames the tyre (history moves with it)
+- Theme: Settings > Appearance (Dark / Light / Same as phone)
+- Inspection photos: Take Photo (camera) or Choose from Gallery
+- Settings cards are closed; tap a title to open
+- New logo (tyre tread ring + tread-pattern T); new hero image (assets/images/truck.jpg, 800x800)

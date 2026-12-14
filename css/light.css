@@ -1,0 +1,38 @@
+/* Light theme (Settings > Appearance). Dark is the default; these rules only apply when html[data-theme=light] */
+html[data-theme=light]{color-scheme:light;--bg:#eef3f9;--bg2:#ffffff;--card:#ffffff;--txt:#0b1a2e;--mut:#5b6f8a;--line:#cdd8e6;--glass:linear-gradient(160deg,#ffffff,#f2f6fc);--cyan:#0597b8;--ok:#0f9d63;--warn:#b78100;--bad:#d9303e}
+html[data-theme=light],html[data-theme=light] body{background:#eef3f9;color:var(--txt)}
+html[data-theme=light] header#top{background:#eef3f9;border-bottom:1px solid #d5dfeb}
+html[data-theme=light] .brand{color:#0b1a2e}
+html[data-theme=light] .tag{color:#5b6f8a}
+html[data-theme=light] .hicons .hb{background:#fff;border-color:#cdd8e6;color:#0b3a73}
+html[data-theme=light] .card,html[data-theme=light] .t3,html[data-theme=light] .hero3,html[data-theme=light] .ra,html[data-theme=light] .qb,html[data-theme=light] .tcard,html[data-theme=light] .ti{border-color:#cdd8e6;box-shadow:0 3px 12px #1b3a6414}
+html[data-theme=light] .hero3{background:linear-gradient(160deg,#fff,#eaf1fa)}
+html[data-theme=light] .h3img::after{background:linear-gradient(90deg,#ffffff00 55%,#f4f8fdee 100%)}
+html[data-theme=light] .hl{border-top-color:#d5dfeb;color:#44566f}html[data-theme=light] .hl b{color:#0b1a2e}
+html[data-theme=light] .rg span,html[data-theme=light] .h3fh>b,html[data-theme=light] .t3 b,html[data-theme=light] .sech h3{color:#0b1a2e}
+html[data-theme=light] .t3 em{color:#5b6f8a}html[data-theme=light] .t3 span{color:#0f9d63}html[data-theme=light] .t3i,html[data-theme=light] .qb .ic{color:#0b79b8}
+html[data-theme=light] .qb{color:#0b1a2e}html[data-theme=light] .sech a{color:#0b79b8}
+html[data-theme=light] .ra{color:#0b1a2e}html[data-theme=light] .rab span{color:#5b6f8a}
+html[data-theme=light] .alst{background:linear-gradient(160deg,#fff0f0,#ffe3e5);border-color:#e57a84;color:#c0283a}html[data-theme=light] .alst span{color:#a8212f}html[data-theme=light] .alst b{color:#c0283a}
+html[data-theme=light] .alst.w{background:linear-gradient(160deg,#fff8e3,#ffefc2);border-color:#d9a92b;color:#8a6200}html[data-theme=light] .alst.w span,html[data-theme=light] .alst.w b{color:#7a5600}
+html[data-theme=light] svg [stroke="#1b2a3d"]{stroke:#dbe5f0}
+html[data-theme=light] nav#nav{background:radial-gradient(circle at 50% 0,transparent 46px,#ffffff 47px);filter:drop-shadow(0 -2px 0 #d5dfeb)}
+html[data-theme=light] nav#nav a{color:#6a7d97}html[data-theme=light] nav#nav a.on,html[data-theme=light] nav#nav a.on small{color:#0b79b8}
+html[data-theme=light] .midc{border-color:#fff;color:#fff}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] textarea{background:#fff;border-color:#cdd8e6;color:#0b1a2e}
+html[data-theme=light] input::placeholder,html[data-theme=light] textarea::placeholder{color:#8a9bb2}
+html[data-theme=light] .chip{background:#fff;color:#0b1a2e;border-color:#9fc3e8}html[data-theme=light] .chip.d{background:var(--purple);color:#fff}
+html[data-theme=light] .btn.sec{background:#fff;color:#0b1a2e;border-color:#b9c9dc}
+html[data-theme=light] .pill.n{background:#dbe5f1;color:#4a5e7a}html[data-theme=light] .pill.g{background:#d8f3e6;color:#0b7a4b}html[data-theme=light] .pill.y{background:#fff0c9;color:#8a6200}html[data-theme=light] .pill.r{background:#fddde0;color:#b02334}
+html[data-theme=light] .pk{background:#fff;border-color:#cdd8e6;color:#0b1a2e}html[data-theme=light] .pks{background:#fff;border-color:#cdd8e6}html[data-theme=light] .pkx,html[data-theme=light] .pksc{background:#e7eef7;color:#0b1a2e;border-color:#cdd8e6}html[data-theme=light] .pki{border-bottom-color:#e3eaf3}html[data-theme=light] .pki.on,html[data-theme=light] .pki:active{background:#e0eefc}html[data-theme=light] .pkov{background:#0006}
+html[data-theme=light] .ti .kv2 i,html[data-theme=light] .ti .rt span{color:#5b6f8a}html[data-theme=light] .tcard .ln{color:#33465f}html[data-theme=light] .tcard h3{color:#0b1a2e!important}
+html[data-theme=light] .ti::before{box-shadow:0 0 0 4px #eef3f9,0 0 8px var(--c,#20D997)}html[data-theme=light] .tl::before{background:#cdd8e6}
+html[data-theme=light] #lock,html[data-theme=light] #register{background:#eef3f9}
+html[data-theme=light] .diagram{background:#f4f8fd}
+html[data-theme=light] [style*="1b3f70"]{border-color:#dde6f0!important}
+html[data-theme=light] [style*="color:#fff"]{color:var(--txt)!important}
+html[data-theme=light] .btn:not(.sec){color:#fff!important}
+html[data-theme=light] .badge{box-shadow:0 0 0 2px #eef3f9}
+html[data-theme=light] .mut{color:#5b6f8a}
+html[data-theme=light] #toast{background:#0b3a73;color:#fff}
+html[data-theme=light] table{color:#0b1a2e}

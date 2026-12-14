@@ -49,3 +49,5 @@ body.pkopen{overflow:hidden}
 .ti{display:grid;grid-template-columns:1fr auto;gap:8px}.ti .rt{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:10px}.ti .rt span{color:#9fb0c6;font-size:.8rem;display:flex;align-items:center;gap:5px;white-space:nowrap}.ti .kv2{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;font-size:.92rem}.ti .kv2 i{font-style:normal;color:#9fb0c6}.ti .kv2 b{font-weight:600}
 .ti .bd{font-style:normal;display:inline-block;padding:5px 14px;border-radius:10px;font-size:.82rem;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
 @media(max-width:360px){.rap{width:78px}.qb{font-size:.72rem}}
+/* settings accordion */
+h3.acc{cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin:0!important;padding:6px 0;font-size:1.05rem}h3.acc::after{content:'';width:9px;height:9px;border-right:2.5px solid #22c8e8;border-bottom:2.5px solid #22c8e8;transform:rotate(45deg);margin:-4px 4px 0 0;transition:.2s}.card.open h3.acc::after{transform:rotate(225deg);margin-top:4px}.accb{margin-top:6px}.accb[hidden]{display:none}

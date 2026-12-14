@@ -11,7 +11,7 @@ let draft={axles:[...PRESETS[6]],cat:'t6',photo:''};
 const HEALTHY=['Good','Satisfactory'],CRIT=['Critical','Unserviceable'];
 
 async function boot(){
-  await DB.open();await loadVC();await normalizeData();await loadCanon();if('serviceWorker'in navigator){const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
+  await DB.open();await loadVC();await normalizeData();await loadCanon();{const n=await unifyTyreIds();if(n)setTimeout(()=>toast(n+' tyre code'+(n===1?'':'s')+' changed to the serial number'),2600)}if('serviceWorker'in navigator){const native=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform();
     if(native){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}else navigator.serviceWorker.register('sw.js').catch(()=>{})}
   setTimeout(()=>{$('#preloader').style.opacity=0;setTimeout(()=>$('#preloader').remove(),500);prof()?gate(start):register()},1900)}
 function register(){const r=$('#register');r.classList.remove('hidden');r.style.cssText='padding:30px 18px;max-width:480px;margin:auto';

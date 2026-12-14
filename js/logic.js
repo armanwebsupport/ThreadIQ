@@ -24,7 +24,21 @@ function signalOf(e,size){const sd=stdFor(size),c=cfg(),R=[];let lvl=0;const up=
 /* the saved condition is the worse of the automatic result and what the inspector chose */
 const finalCond=(manual,sig)=>condLevel(manual)>=sig.lvl&&(manual||sig.lvl===0)?manual||'Good':sig.cond;
 
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const Logic={
+  /* the tyre code IS the serial number: rename a tyre everywhere (one transaction) */
+  async renameTyre(oldId,newId){return DAL.tx(['fitments','inspections','replacements','rotations','maintenance'],async x=>{
+    const t=await x.get('tyres',oldId);if(!t)throw new Error('Tyre not found');if(oldId!==newId&&await x.get('tyres',newId))throw new Error('This serial number is already used');
+    const re=new RegExp('(?<![A-Za-z0-9._-])'+reEsc(oldId)+'(?![A-Za-z0-9._-])','g'),fix=s=>typeof s==='string'?s.replace(re,newId):s;
+    for(const o of await x.all('tyres')){if(o.id===oldId)continue;let c=false;(o.history||[]).forEach(h=>{if(h.text&&re.test(h.text)){re.lastIndex=0;h.text=fix(h.text);c=true}re.lastIndex=0});if(c)await x.put('tyres',o)}
+    for(const f of await x.all('fitments'))if(f.tyreId===oldId){f.tyreId=newId;await x.put('fitments',f)}
+    for(const i of await x.all('inspections')){let c=false;(i.entries||[]).forEach(e=>{if(e.tyreId===oldId){e.tyreId=newId;c=true}});if(c)await x.put('inspections',i)}
+    for(const r of await x.all('replacements')){let c=false;['oldTyreId','newTyreId'].forEach(k=>{if(r[k]===oldId){r[k]=newId;c=true}});if(c)await x.put('replacements',r)}
+    for(const r of await x.all('rotations')){let c=false;(r.moves||[]).forEach(m=>{if(m.tyreId===oldId){m.tyreId=newId;c=true}});if(c)await x.put('rotations',r)}
+    for(const j of await x.all('maintenance'))if(j.tyreId===oldId){j.tyreId=newId;await x.put('maintenance',j)}
+    const nt={...t,id:newId,serial:newId,noSerial:false,history:(t.history||[]).map(h=>({...h,text:fix(h.text)}))};
+    if(oldId!==newId)addEvent(nt,'ID Changed',`Tyre code changed from ${oldId} to ${newId} (serial number)`);
+    await x.put('tyres',nt);if(oldId!==newId)await x.del('tyres',oldId);return newId})},
   async createTyre(t){return DAL.tx([],async x=>{if(await x.get('tyres',t.id))throw new Error('This serial number is already used');await x.put('tyres',t);return t})},
   /* fit a tyre (existing in store, or a new one when isNew) on a vehicle position */
   async fit({tyre,tyreId,isNew,vehicleId,positionId,date,km,hours}){return DAL.tx(['fitments'],async x=>{

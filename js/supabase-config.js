@@ -10,10 +10,10 @@
   const SUPABASE_CONFIG = {
     // Supabase Project URL
     // Example: https://abcdefgh.supabase.co
-    url: "PASTE_YOUR_PROJECT_URL",
+    url: "https://hvqkbiooaoyzbahmxazp.supabase.co",
 
     // Supabase Publishable Key
-    publishableKey: "PASTE_YOUR_PUBLISHABLE_KEY"
+    publishableKey: "sb_publishable_NsPTcfFFDIiWIq-dzDJQXQ_wTT9lL7X"
   };
 
   // Basic configuration validation

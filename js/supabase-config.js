@@ -1,44 +1,29 @@
 
-/**
- * ThreadIQ - Supabase Configuration
- * Version: 1.0
- */
+/* ThreadIQ - Supabase Configuration */
 
 (function () {
   "use strict";
 
-  const SUPABASE_CONFIG = {
-    // Supabase Project URL
-    // Example: https://abcdefgh.supabase.co
+  const config = {
     url: "https://hvqkbiooaoyzbahmxazp.supabase.co",
-
-    // Supabase Publishable Key
     publishableKey: "sb_publishable_NsPTcfFFDIiWIq-dzDJQXQ_wTT9lL7X"
   };
 
-  // Basic configuration validation
-  const isValidUrl =
-    /^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(
-      SUPABASE_CONFIG.url
-    );
+  const validUrl =
+    /^https:\/\/[a-zA-Z0-9-]+\.supabase\.co$/.test(config.url);
 
-  const isValidKey =
-    SUPABASE_CONFIG.publishableKey.startsWith("sb_publishable_") &&
-    SUPABASE_CONFIG.publishableKey.length > 20;
+  const validKey =
+    config.publishableKey.startsWith("sb_publishable_");
 
   window.THREADIQ_SUPABASE_CONFIG = Object.freeze({
-    url: SUPABASE_CONFIG.url,
-    publishableKey: SUPABASE_CONFIG.publishableKey,
-    isConfigured: isValidUrl && isValidKey
+    url: config.url,
+    publishableKey: config.publishableKey,
+    isConfigured: validUrl && validKey
   });
 
-  if (!isValidUrl || !isValidKey) {
-    console.warn(
-      "ThreadIQ: Supabase configuration is incomplete or invalid."
-    );
+  if (!validUrl || !validKey) {
+    console.error("ThreadIQ: Invalid Supabase configuration.");
   } else {
-    console.log(
-      "ThreadIQ: Supabase configuration loaded successfully."
-    );
+    console.log("ThreadIQ: Supabase configuration loaded.");
   }
 })();

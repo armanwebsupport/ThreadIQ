@@ -30,7 +30,7 @@ Tyre inspection and lifecycle management app (HTML + CSS + vanilla JS, IndexedDB
 ## New in v2.0
 - **New design** (Home, header, bottom bar Home / Fleet / Scan / Reports / Settings). The centre button opens Search & Scan; older pages are under Home > Quick Actions > View All (More)
 - **Layered structure:** App -> Business Logic (`js/logic.js`) -> Data Access Layer (`js/dal.js`: checks + transactions) -> Local Database (IndexedDB). Rotation, replacement, fit/remove, inspection completion and vehicle delete are single transactions: saved fully or not at all. Two tyres can never hold one wheel position
-- **Sync layer prepared** (`js/sync.js`): every changed record is listed in a local outbox for a future Supabase connection. Nothing is uploaded today
+- **Cloud sync (js/cloud.js + js/sync.js): email/password login via Supabase Auth, offline outbox pushed to the server and changes from other phones pulled. Server setup: supabase/schema.sql
 - **Vehicle number + code** is shown everywhere (lists, history, alerts, job cards, reports get a Vehicle Code column)
 - **Search everywhere:** vehicle / tyre pickers (fit, rotation, replacement, inspection, maintenance, analytics, reports) search by vehicle number, code or tyre number, with camera scan. Typing a tyre number also finds the vehicle it is fitted on
 - **Fleet > Archived:** Restore or Delete. Delete frees the number to register again; tyres go back to store, history is kept (or remove the vehicle's own records too)

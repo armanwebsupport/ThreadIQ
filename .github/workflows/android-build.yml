@@ -17,7 +17,9 @@ jobs:
           java-version: 17
       - run: npm install
       - name: Copy web files to www
-        run: mkdir -p www && cp -r index.html manifest.json sw.js css js assets www/
+        run: |
+          mkdir -p www && cp -r index.html manifest.json sw.js css js assets www/
+          mkdir -p www/js/vendor && cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/js/vendor/supabase.js
       - run: npx cap add android
       - run: npx cap sync android
       - name: Android settings for the camera scanner

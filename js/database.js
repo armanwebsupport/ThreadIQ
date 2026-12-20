@@ -4,7 +4,7 @@ const localISO=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).t
    Everything above this file talks to the database only through DB.tx / DB.put / DB.get (and the DAL in dal.js, which validates).
    v2: new store 'tyreModels' (Tyre Library) and 'outbox' (list of changed records, ready for a future Supabase sync). */
 const DB=(()=>{
-  const bell=()=>{if(typeof refreshBell==='function')refreshBell()},bump=()=>{try{localStorage.setItem('tiq_changes',String((+localStorage.getItem('tiq_changes')||0)+1))}catch(e){}};
+  const bell=()=>{if(typeof refreshBell==='function')refreshBell()},bump=()=>{try{localStorage.setItem('tiq_changes',String((+localStorage.getItem('tiq_changes')||0)+1))}catch(e){}try{if(typeof Sync!=='undefined'&&Sync.kick)Sync.kick()}catch(e){}};
   let db;const STORES=['vehicles','tyres','inspections','replacements','rotations','fitments','maintenance','users','audit','meta','tyreModels'],INTERNAL=['outbox'],NOSYNC=new Set(['audit','users','meta','outbox']);
   const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('threadiq',4);
     r.onupgradeneeded=e=>{const d=e.target.result,t=e.target.transaction;[...STORES,...INTERNAL].forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:s==='meta'?'key':'id'})});
@@ -17,7 +17,7 @@ const DB=(()=>{
   const tx=(names,fn)=>new Promise((ok,no)=>{
     const all=[...new Set([...names,'meta','outbox','vehicles','tyres'])],t=db.transaction(all,'readwrite'),touched=[],ST=n=>t.objectStore(n);let result,failed=false;
     const x={
-      get:(s,k)=>rq(ST(s).get(k)),all:s=>rq(ST(s).getAll()),putRaw:(s,v)=>rq(ST(s).put(v)),byVehicle:vid=>rq(ST('tyres').index('vehicleId').getAll(vid)),
+      get:(s,k)=>rq(ST(s).get(k)),all:s=>rq(ST(s).getAll()),putRaw:(s,v)=>rq(ST(s).put(v)),delRaw:(s,k)=>rq(ST(s).delete(k)),byVehicle:vid=>rq(ST('tyres').index('vehicleId').getAll(vid)),
       put:async(s,v)=>{if(typeof DAL!=='undefined')await DAL.check(x,s,v);touched.push([s,v,'put']);return rq(ST(s).put(v))},
       del:async(s,k)=>{touched.push([s,{id:k,key:k},'del']);return rq(ST(s).delete(k))},
       nextId:async(prefix,pad)=>{const o=ST('meta'),r=await rq(o.get('ctr_'+prefix)),n=((r||{}).value||0)+1;await rq(o.put({key:'ctr_'+prefix,value:n}));return prefix+'-'+String(n).padStart(pad,'0')}};

@@ -37,7 +37,7 @@ async function settings0(){const p=prof(),c=cfg(),cust=(k,base)=>(c[k]||[]).filt
   <div class="card mut" id="syncinfo">Data layers: App → Business Logic → Data Access (checks, transactions) → Local Database (IndexedDB, offline)<br>Online sync: <span id="syncst">…</span></div>
   <div class="card mut" id="appinfo">ThreadIQ · App code: v2.0 · Checking app version…<br>${tn} tyres stored on this device</div>`;
   {const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App,el=$('#appinfo'),n=`<br>${tn} tyres stored on this device`;if(A&&A.getInfo)A.getInfo().then(i=>{el.innerHTML=`ThreadIQ · App code: v2.0 · Installed APK: v${i.version} (build ${i.build})`+n}).catch(()=>{el.innerHTML='ThreadIQ · App code: v2.0'+n});else el.innerHTML='ThreadIQ · App code: v2.0 (web version)'+n}
-  Sync.pending().then(n=>{const el=$('#syncst');if(el)el.textContent=Sync.status(n)});
+  Sync.pending().then(n=>{const el=$('#syncst');if(el)el.textContent=Sync.status(n)});Cloud.mountCard($('#syncinfo'));
   $('#pf').onsubmit=e=>{e.preventDefault();localStorage.setItem('tiq_profile',JSON.stringify({...prof(),name:$('#sn').value.trim(),emp:$('#se').value,dept:$('#sd').value}));toast('Profile updated')};
   $('#cf').onsubmit=e=>{e.preventDefault();localStorage.setItem('tiq_profile',JSON.stringify({...prof(),company:$('#cn').value.trim()}));setCfg({company:{site:$('#cs').value.trim(),contact:$('#cc').value.trim()}});toast('Company details saved')};
   $('#lf').onsubmit=e=>{e.preventDefault();const lo=numOrNull('pmin'),hi=numOrNull('pmax'),lt=numOrNull('ll'),rt=numOrNull('lr');if(lo!=null&&hi!=null&&lo>hi)return toast('Min pressure cannot be above max pressure');if(lt!=null&&rt!=null&&rt>lt)return toast('Replacement limit should not be above the low tread limit');

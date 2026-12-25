@@ -36,3 +36,13 @@ html[data-theme=light] .badge{box-shadow:0 0 0 2px #eef3f9}
 html[data-theme=light] .mut{color:#5b6f8a}
 html[data-theme=light] #toast{background:#0b3a73;color:#fff}
 html[data-theme=light] table{color:#0b1a2e}
+
+/* ---- v3 fixes ---- */
+/* More / Quick tiles and Home stat tiles: were dark boxes with dark text in light mode */
+html[data-theme=light] .qt,html[data-theme=light] .t4{background:linear-gradient(160deg,#ffffff,#f1f6fc);border-color:#cdd8e6;box-shadow:0 3px 12px #1b3a6414;color:#0b1a2e}
+html[data-theme=light] .qt span,html[data-theme=light] .t4 span{color:#0b1a2e}
+html[data-theme=light] .t4 b{color:#0b1a2e}
+html[data-theme=light] .qt .ic,html[data-theme=light] .t4 .ic{filter:brightness(.72) saturate(1.15)}
+html[data-theme=light] .t4.alert{background:linear-gradient(160deg,#fff0f0,#ffe3e5);border-color:#e57a84}
+html[data-theme=light] #preloader{background:#eef3f9}
+html[data-theme=light] .lg-d{display:none!important}

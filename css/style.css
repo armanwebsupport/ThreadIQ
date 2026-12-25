@@ -20,3 +20,10 @@ h2{font-size:1.25rem;margin:14px 0 10px}h3{font-size:1rem;margin:12px 0 8px}.mut
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.75rem;font-weight:700}.g{background:#20d99733;color:var(--ok)}.y{background:#ffc92833;color:var(--warn)}.r{background:#f0445233;color:var(--bad)}.n{background:#8fa8c833;color:var(--mut)}
 
 .hicons button{position:relative}.badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:.65rem;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg)}
+
+/* logos: white-text version on dark theme, navy-text version on light theme */
+.lgimg{display:block;height:auto;max-width:78%;margin:0 auto 8px}.lg-l{display:none}html[data-theme=light] .lg-l{display:block}
+.hlogo{display:block;width:46px;height:46px;border-radius:12px;background:#fff;box-shadow:0 2px 8px #0003;flex:none}
+#preloader .lgimg{margin-bottom:22px}
+/* breathing room above the main button of a form (the <br> collapses) */
+.card input+br+.btn,.card select+br+.btn,.card textarea+br+.btn,.card .row+br+.btn,.card .chips+br+.btn,.card img+br+.btn{margin-top:14px}

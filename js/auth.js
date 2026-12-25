@@ -1,6 +1,8 @@
 /* Part 2: login (PIN), roles (Admin / Technician / Viewer), auto-lock and the activity log.
    Login is OFF until an Admin turns it on. PINs are stored as salted hashes. This protects against mistakes and casual use; it is not a replacement for a server. */
 const ROLES={admin:'Admin',technician:'Technician',viewer:'Viewer'};
+/* true only for the Admin role (or when the app runs without logins) */
+const isAdminUser=()=>typeof can==='function'&&can('admin');
 const PERM={admin:['*'],technician:['write','add','edit','backup'],viewer:[]};
 const ROUTE_PERM={settings:'admin',import:'admin',users:'admin',activity:'admin','vehicle-add':'add','tyre-add':'write','library-add':'write','library-edit':'edit',fit:'write',inspection:'write',replacement:'write',rotation:'write','maintenance-add':'write','tyre-edit':'edit','vehicle-edit':'edit'};
 let authOn=false;window.__user=null;
@@ -25,7 +27,7 @@ const SESS='tiq_session',saveSess=u=>{try{localStorage.setItem(SESS,u.id)}catch(
 async function gate(next){await refreshAuth();if(authOn&&!window.__user){let id=null;try{id=localStorage.getItem(SESS)}catch(e){}if(!id){const m=await DB.get('meta','session');id=m&&m.uid}const u=id&&await DB.get('users',id);if(u&&u.active!==false){window.__user={id:u.id,name:u.name,role:u.role};applyRole()}}if(!authOn||window.__user)return next();showLock(next)}
 function applyRole(){document.body.dataset.role=window.__user?__user.role:''}
 async function showLock(after){const us=(await DB.all('users')).filter(u=>u.active!==false).sort((a,b)=>a.name.localeCompare(b.name)),el=$('#lock');el.classList.remove('hidden');let pick=us.length===1?us[0]:null;
-  const draw=()=>{el.innerHTML=`<div class="lbox"><div class="brand" style="font-size:2rem">Thread<span>IQ</span></div><div class="mut" style="margin:4px 0 18px">Sign in to continue</div>
+  const draw=()=>{el.innerHTML=`<div class="lbox">${LOGOIMG(230)}<div class="mut" style="margin:6px 0 18px">Sign in to continue</div>
    ${pick?`<div class="card"><b>${esc(pick.name)}</b> <span class="pill n">${ROLES[pick.role]}</span><label>PIN</label><input id="lp" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="4 to 6 digits"><div id="lerr" style="color:var(--bad);min-height:20px;margin-top:6px"></div><br><button class="btn" id="lgo">Unlock</button>${us.length>1?'<button class="btn sec" id="lback">Choose another user</button>':''}</div>`
      :`${us.map(u=>`<div class="card veh" data-u="${u.id}"><b>${esc(u.name)}</b><span class="pill n">${ROLES[u.role]}</span></div>`).join('')}`}
    <a id="lforgot" style="color:var(--cyan);cursor:pointer">Forgot PIN?</a></div>`;

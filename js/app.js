@@ -3,7 +3,9 @@ const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 const prof=()=>{const p=JSON.parse(localStorage.getItem('tiq_profile')||'null');return p&&window.__user?{...p,name:window.__user.name}:p};
 let navFwd=true,navBusy=false,curHash='',navReset=false;const SP={},NS=[];  /* NS = pages we came from, so Back returns to the page you opened this one from */
-const go=r=>{if(location.hash!=='#'+r)navFwd=true;location.hash=r},goBackTo=r=>{navFwd=false;location.hash=r};
+/* Pages where you DO something (add / edit / replace / rotate / inspect). When such a page is finished it is REPLACED by the next page, so Back never returns to a stale, already-saved form. */
+const ACTION_PAGES=new Set(['vehicle-add','vehicle-edit','tyre-add','tyre-edit','library-add','library-edit','maintenance-add','replacement','rotation','inspection','import']);let navRepl=false;
+const go=r=>{const cp=curHash.slice(1).split('/')[0],tp=String(r).split('/')[0];if(ACTION_PAGES.has(cp)&&tp!==cp)navRepl=true;if(location.hash!=='#'+r)navFwd=true;if(navRepl&&location.hash!=='#'+r)location.replace('#'+r);else{navRepl=false;location.hash=r}},goBackTo=r=>{navFwd=false;location.hash=r};
 const goTab=r=>{if(location.hash==='#'+r||(r==='home'&&!location.hash)){NS.length=0;return route()}navReset=true;go(r)};
 const goBack=()=>{const p=NS.pop();goBackTo(p?p.slice(1):'home')};
 addEventListener('scroll',()=>{if(!navBusy&&curHash)SP[curHash]=window.scrollY},{passive:true});
@@ -15,15 +17,15 @@ async function boot(){
     if(native){navigator.serviceWorker.getRegistrations().then(r=>r.forEach(x=>x.unregister()));if(window.caches)caches.keys().then(k=>k.forEach(x=>caches.delete(x)))}else navigator.serviceWorker.register('sw.js').catch(()=>{})}
   setTimeout(()=>{$('#preloader').style.opacity=0;setTimeout(()=>$('#preloader').remove(),500);Cloud.gate(()=>prof()?gate(start):register())},1900)}
 function register(){const r=$('#register');r.classList.remove('hidden');r.style.cssText='padding:30px 18px;max-width:480px;margin:auto';
-  r.innerHTML=`<h1 class="brand" style="font-size:1.8rem">Thread<span>IQ</span></h1><p class="mut">Technician Registration</p><form id="rf" class="card" style="margin-top:16px">
+  r.innerHTML=`${LOGOIMG(230)}<p class="mut" style="text-align:center">Technician Registration</p><form id="rf" class="card" style="margin-top:16px">
   <label>Inspector / Technician Name *</label><input id="rn" required><label>Employee ID (optional)</label><input id="re"><label>Department (optional)</label><input id="rd"><label>Company Name (optional)</label><input id="rc"><br><button class="btn">Submit &amp; Continue</button></form>`;
   $('#rf').onsubmit=e=>{e.preventDefault();localStorage.setItem('tiq_profile',JSON.stringify({name:$('#rn').value.trim(),emp:$('#re').value.trim(),dept:$('#rd').value.trim(),company:$('#rc').value.trim()}));r.classList.add('hidden');gate(start)}}
 function start(){chrome();['#top','#nav'].forEach(s=>$(s).classList.remove('hidden'));window.onhashchange=route;route()}
 const soon=(t,ph)=>{$('#view').innerHTML=`<h2>${t}</h2><div class="card mut">This module is coming in ${ph}.</div>`};
-function showErr(e){console.error(e);$('#view').innerHTML=`<h2>Something went wrong</h2><div class="card"><div style="color:var(--bad)">${esc((e&&e.message)||e)}</div><div class="mut" style="margin-top:8px">This page could not be opened. Go back and try again. If it keeps happening, send a screenshot of this message.</div><button class="btn" style="margin-top:10px" onclick="history.back()">Go Back</button></div>`}
+function showErr(e){console.error(e);$('#view').innerHTML=`<h2>Something went wrong</h2><div class="card"><div style="color:var(--bad)">${esc((e&&e.message)||e)}</div><div class="mut" style="margin-top:8px">This page could not be opened. Go back and try again. If it keeps happening, send a screenshot of this message.</div><button class="btn" style="margin-top:10px" onclick="goBack()">Go Back</button></div>`}
 window.addEventListener('unhandledrejection',e=>{try{toast('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
 async function route(){document.querySelectorAll('.pkov').forEach(e=>e.remove());document.body.classList.remove('pkopen');const h=(location.hash||'#home').slice(1),[p,arg]=h.split('/'),key='#'+h,restore=navFwd?0:(SP[key]||0);
-  if(navReset){NS.length=0;navReset=false}else if(navFwd){if(curHash&&curHash!==key)NS.push(curHash)}else if(NS[NS.length-1]===key)NS.pop();navFwd=false;navBusy=true;
+  if(navReset){NS.length=0;navReset=false;navRepl=false}else if(navFwd){if(navRepl){if(NS[NS.length-1]===key)NS.pop()}else if(curHash&&curHash!==key)NS.push(curHash);navRepl=false}else if(NS[NS.length-1]===key)NS.pop();navFwd=false;navBusy=true;
   const tab=['vehicles','vehicle-add','vehicle','vehicle-edit','fit'].includes(p)?'vehicles':p==='find'?'find':['reports','report'].includes(p)?'reports':['settings','import','users','activity','account'].includes(p)?'settings':p==='home'?'home':'';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===tab));
   $('#view').innerHTML='';
@@ -60,7 +62,7 @@ async function archiveV(id){if(!confirm('Archive this vehicle? Its history will 
 async function backup(){const d=await DB.exportAll();d.profile=prof();d.settings=cfg();const txt=JSON.stringify(d,null,1),name='threadiq-backup-'+localISO().slice(0,10)+'.json',P=(window.Capacitor&&Capacitor.Plugins)||{};
   try{if(P.Filesystem&&P.Share){const r=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:'ThreadIQ Backup',text:'ThreadIQ backup '+name,url:r.uri,dialogTitle:'Where do you want to save the backup?'});markBackup();return}
   const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));el.download=name;el.click();markBackup()}catch(x){if(!/cancel/i.test(x.message||''))toast('Backup fail: '+(x.message||x))}}
-boot();
+boot().catch(e=>{console.error(e);const p=$('#preloader');if(p)p.remove();$('#view').innerHTML=`<div class="card" style="margin:20px"><h3>App start nahi ho payi</h3><div class="mut">${esc((e&&e.message)||e)}</div><button class="btn" style="margin-top:12px" onclick="location.reload()">Dobara try karo</button></div>`});
 
 /* Android hardware back button (Capacitor App plugin). Inner pages go back to parent/home; Home needs a double press to exit. */
 (()=>{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(!A)return;let last=0;

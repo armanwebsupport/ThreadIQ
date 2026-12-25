@@ -45,9 +45,10 @@ const Sync=(()=>{
     lastError(){return last.err},
     async run(){
       if(running||!enabled()||!navigator.onLine)return;running=true;
-      try{const c=Cloud.client(),i=Cloud.info(),ses=(await c.auth.getSession()).data.session;if(!ses)throw new Error('Login expire ho gaya. Logout karke dobara login karo');
+      try{const c=Cloud.client(),i=Cloud.info(),r=await Promise.race([c.auth.getSession(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]),ses=r.data.session;
+        if(!ses){if(r.error&&(r.error.name==='AuthRetryableFetchError'||/fetch|network/i.test(r.error.message||'')))return;throw new Error('Login expire ho gaya. Logout karke dobara login karo')}
         const up=await push(c,i.cid),down=await pull(c,i.cid);last={at:new Date(),err:null,up,down}}
-      catch(e){last={at:last.at,err:(e&&e.message)||String(e)};console.error('sync',e)}
+      catch(e){last={at:last.at,err:(e&&e.message==='timeout')?'Server se connect nahi ho paya':((e&&e.message)||String(e))};console.error('sync',e)}
       finally{running=false;const el=document.getElementById('syncst');if(el)api.pending().then(n=>el.textContent=api.status(n))}},
     kick(){if(!enabled()||running)return;clearTimeout(timer);timer=setTimeout(()=>api.run(),3000)},
     start(){if(started){api.run();return}started=true;api.run();

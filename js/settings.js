@@ -34,7 +34,7 @@ async function settings0(){const p=prof(),c=cfg(),cust=(k,base)=>(c[k]||[]).filt
    <label>Restore from backup file</label><input type="file" id="rs" accept=".json"><div class="mut" style="margin-top:6px">Before a restore the app keeps a safety copy of your current data, so you can undo it.</div></div>${undoH}
   ${usersH}
   <div class="card"><h3 style="margin-top:0">Bulk Import (CSV)</h3><div class="mut">Add many vehicles or tyres at once from Excel or register data, with fitment history, KM and prices.</div><button class="btn" style="margin-top:8px" onclick="go('import')">Open Bulk Import</button></div>
-  <div class="card mut" id="syncinfo">Data layers: App → Business Logic → Data Access (checks, transactions) → Local Database (IndexedDB, offline)<br>Online sync: <span id="syncst">…</span></div>
+  ${isAdminUser()?`<div class="card"><h3 style="margin-top:0;color:var(--bad)">Delete All Test Data</h3><div class="mut">Sirf Admin. Saare vehicles, tyres, inspections, replacements, rotations, maintenance aur activity log is phone se <b>aur server se</b> delete ho jayenge (sab phones saaf ho jayenge). Login aur users bache rahenge. Ye wapas nahi hota, pehle backup le lo.</div><button class="btn red" style="margin-top:10px" onclick="wipeAllData()">Delete All Data…</button></div>`:''}<div class="card mut" id="syncinfo">Data layers: App → Business Logic → Data Access (checks, transactions) → Local Database (IndexedDB, offline)<br>Online sync: <span id="syncst">…</span></div>
   <div class="card mut" id="appinfo">ThreadIQ · App code: v2.0 · Checking app version…<br>${tn} tyres stored on this device</div>`;
   {const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App,el=$('#appinfo'),n=`<br>${tn} tyres stored on this device`;if(A&&A.getInfo)A.getInfo().then(i=>{el.innerHTML=`ThreadIQ · App code: v2.0 · Installed APK: v${i.version} (build ${i.build})`+n}).catch(()=>{el.innerHTML='ThreadIQ · App code: v2.0'+n});else el.innerHTML='ThreadIQ · App code: v2.0 (web version)'+n}
   Sync.pending().then(n=>{const el=$('#syncst');if(el)el.textContent=Sync.status(n)});Cloud.mountCard($('#syncinfo'));
@@ -59,3 +59,24 @@ matchMedia('(prefers-color-scheme: light)').addEventListener&&matchMedia('(prefe
 const accOpen=new Set();
 function accordion(root){[...root.children].forEach((c,i)=>{const h=c.firstElementChild;if(!c.classList.contains('card')||!h||h.tagName!=='H3')return;const key=h.textContent.trim();h.classList.add('acc');const body=document.createElement('div');body.className='accb';while(h.nextSibling)body.appendChild(h.nextSibling);c.appendChild(body);
   const set=o=>{c.classList.toggle('open',o);body.hidden=!o;o?accOpen.add(key):accOpen.delete(key)};h.onclick=()=>set(!c.classList.contains('open'));set(accOpen.has(key))})}
+
+/* Admin only: wipe all app data (local + server) so the app can start fresh after testing. Users / PIN logins stay. */
+async function wipeAllData(){
+  if(!isAdminUser())return toast('Sirf Admin ye kar sakta hai');
+  const online=navigator.onLine,cloud=typeof Sync!=='undefined'&&Sync.enabled;
+  if(cloud&&!online)return toast('Internet ON karo. Server ka data bhi hatana hai');
+  if(!confirm('Saara data delete ho jayega (vehicles, tyres, inspections, history, activity log). Ye wapas nahi hoga. Pehle backup le liya hai?'))return;
+  const w=prompt('Confirm karne ke liye DELETE likho');if((w||'').trim().toUpperCase()!=='DELETE')return toast('Cancel kiya');
+  try{
+    toast('Delete ho raha hai…');
+    if(cloud)await Sync.run();          /* first bring in whatever other phones have, so it is removed from the server too */
+    const wipeLib=confirm('Tyre Library (tyre models ki list) bhi delete karein?\nOK = haan delete karo, Cancel = library rehne do'),at=new Date().toISOString(),stores=[...SYNC_STORES.filter(s=>wipeLib||s!=='tyreModels'),'audit'];
+    await DB.tx(stores,async x=>{
+      for(const s of stores){for(const r of await x.all(s)){await x.delRaw(s,r.id);if(s!=='audit')await x.putRaw('outbox',{id:s+'|'+r.id,store:s,rid:r.id,op:'del',at})}}
+      for(const m of await x.all('meta')){if(/^ctr_/.test(m.key)||m.key==='snapshot')await x.delRaw('meta',m.key)}   /* IDs start again from 0001 */
+    });
+    if(typeof loadVC==='function')await loadVC();
+    if(cloud)await Sync.run();
+    toast('Sab data delete ho gaya');go('home');
+  }catch(e){toast('Delete fail: '+((e&&e.message)||e))}
+}

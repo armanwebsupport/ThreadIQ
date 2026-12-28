@@ -37,3 +37,8 @@ nav#nav a small{font-size:.72rem;font-weight:600}nav#nav a.on{color:#2d9bff;back
 /* tiles never push the page wider than the screen */
 .st4,.qg{grid-template-columns:repeat(4,minmax(0,1fr))}.t4,.qt{min-width:0}.t4 span,.qt span{max-width:100%;text-align:center;overflow-wrap:anywhere;line-height:1.15}.t4 b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){.qg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.s{position:relative;height:210px;border-radius:18px;overflow:hidden;touch-action:pan-y;cursor:grab;margin-bottom:12px}
+.s .l{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 10px;font:clamp(24px,8vw,32px)/1.15 Anton,Impact,'Arial Narrow',sans-serif;text-align:center;text-transform:uppercase}
+.s .q{background:#ffc531;color:#07142b}.s .w{background:#1455d9;color:#fff}
+.s>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

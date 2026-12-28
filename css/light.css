@@ -46,3 +46,8 @@ html[data-theme=light] .qt .ic,html[data-theme=light] .t4 .ic{filter:brightness(
 html[data-theme=light] .t4.alert{background:linear-gradient(160deg,#fff0f0,#ffe3e5);border-color:#e57a84}
 html[data-theme=light] #preloader{background:#eef3f9}
 html[data-theme=light] .lg-d{display:none!important}
+
+/* compact stats, thin alert strip, header logo */
+.s3{gap:8px;margin-bottom:12px}.s3 .t3{padding:8px 4px;border-radius:14px}.s3 .t3i{margin-bottom:2px}.s3 .t3i .ic{width:22px;height:22px}.s3 .t3 em{font-size:.72rem}.s3 .t3 b{font-size:1.35rem;margin:0}.s3 .t3 span{font-size:.68rem}
+.alst{padding:5px 10px;margin-bottom:8px;border-radius:9px;gap:8px;box-shadow:none}.alst span{font-size:.8rem}.alst .ic{width:16px;height:16px}
+.brandrow .lgimg{height:44px;width:auto;max-width:100%;margin:0}

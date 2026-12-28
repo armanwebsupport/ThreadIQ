@@ -30,7 +30,7 @@ function put(n,k){
  im.onerror=()=>{if(++e<ext.length)im.src=`assets/images/header/${name}.${ext[e]}`;else im.remove()};
  im.src=`assets/images/header/${name}.jpg`;n.insertBefore(im,sp);
 }
-const H=210,PY=-60,L=200,MAX=.95;
+const H=210,PY=-60,L=232,MAX=.95;
 let i=0,side=-1,th=-MAX,ph=-Math.PI/2,drag=false,prev=performance.now();
 put(a,0);put(b,0);
 function ang(e){const r=el.getBoundingClientRect();return Math.max(-MAX,Math.min(MAX,Math.atan2(e.clientX-r.left-r.width/2,Math.max(40,e.clientY-r.top-PY))))}

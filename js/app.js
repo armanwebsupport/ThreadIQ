@@ -2,10 +2,10 @@
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)};
 const prof=()=>{const p=JSON.parse(localStorage.getItem('tiq_profile')||'null');return p&&window.__user?{...p,name:window.__user.name}:p};
-let navFwd=true,navBusy=false,curHash='',navReset=false;const SP={},NS=[];  /* NS = pages we came from, so Back returns to the page you opened this one from */
+let navFwd=true,isBack=false,curBack=false,navBusy=false,curHash='',navReset=false;const SP={},NS=[];  /* NS = pages we came from, so Back returns to the page you opened this one from */
 /* Pages where you DO something (add / edit / replace / rotate / inspect). When such a page is finished it is REPLACED by the next page, so Back never returns to a stale, already-saved form. */
 const ACTION_PAGES=new Set(['vehicle-add','vehicle-edit','tyre-add','tyre-edit','library-add','library-edit','maintenance-add','replacement','rotation','inspection','import']);let navRepl=false;
-const go=r=>{const cp=curHash.slice(1).split('/')[0],tp=String(r).split('/')[0];if(ACTION_PAGES.has(cp)&&tp!==cp)navRepl=true;if(location.hash!=='#'+r)navFwd=true;if(navRepl&&location.hash!=='#'+r)location.replace('#'+r);else{navRepl=false;location.hash=r}},goBackTo=r=>{navFwd=false;location.hash=r};
+const go=r=>{if(navBusy){/* redirect while a page is loading: replace it, never add it to Back */if(curBack&&'#'+r===curHash)return goBack();navFwd=false;return location.replace('#'+r)}const cp=curHash.slice(1).split('/')[0],tp=String(r).split('/')[0];if(ACTION_PAGES.has(cp)&&tp!==cp)navRepl=true;if(location.hash!=='#'+r)navFwd=true;if(navRepl&&location.hash!=='#'+r)location.replace('#'+r);else{navRepl=false;location.hash=r}},goBackTo=r=>{navFwd=false;isBack=true;location.hash=r};
 const goTab=r=>{if(location.hash==='#'+r||(r==='home'&&!location.hash)){NS.length=0;return route()}navReset=true;go(r)};
 const goBack=()=>{let p=NS.pop();while(p&&p===location.hash)p=NS.pop();goBackTo(p?p.slice(1):'home')};
 addEventListener('scroll',()=>{if(!navBusy&&curHash)SP[curHash]=window.scrollY},{passive:true});
@@ -25,7 +25,7 @@ const soon=(t,ph)=>{$('#view').innerHTML=`<h2>${t}</h2><div class="card mut">Thi
 function showErr(e){console.error(e);$('#view').innerHTML=`<h2>Something went wrong</h2><div class="card"><div style="color:var(--bad)">${esc((e&&e.message)||e)}</div><div class="mut" style="margin-top:8px">This page could not be opened. Go back and try again. If it keeps happening, send a screenshot of this message.</div><button class="btn" style="margin-top:10px" onclick="goBack()">Go Back</button></div>`}
 window.addEventListener('unhandledrejection',e=>{try{toast('Error: '+((e.reason&&e.reason.message)||e.reason))}catch(x){}});
 async function route(){document.querySelectorAll('.pkov').forEach(e=>e.remove());document.body.classList.remove('pkopen');const h=(location.hash||'#home').slice(1),[p,arg]=h.split('/'),key='#'+h,restore=navFwd?0:(SP[key]||0);
-  if(navReset){NS.length=0;navReset=false;navRepl=false}else if(navFwd){if(navRepl){if(NS[NS.length-1]===key)NS.pop()}else if(curHash&&curHash!==key)NS.push(curHash);navRepl=false}else if(NS[NS.length-1]===key)NS.pop();navFwd=false;navBusy=true;{const i=NS.indexOf(key);if(i>=0)NS.length=i} /* never keep the current page in the Back list */
+  if(navReset){NS.length=0;navReset=false;navRepl=false}else if(navFwd){if(navRepl){if(NS[NS.length-1]===key)NS.pop()}else if(curHash&&curHash!==key)NS.push(curHash);navRepl=false}else if(NS[NS.length-1]===key)NS.pop();navFwd=false;curBack=isBack;isBack=false;navBusy=true;{const i=NS.indexOf(key);if(i>=0)NS.length=i} /* never keep the current page in the Back list */
   const tab=['vehicles','vehicle-add','vehicle','vehicle-edit','fit'].includes(p)?'vehicles':p==='find'?'find':['reports','report'].includes(p)?'reports':['settings','import','users','activity','account'].includes(p)?'settings':p==='home'?'home':'';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.r===tab));
   $('#view').innerHTML='';

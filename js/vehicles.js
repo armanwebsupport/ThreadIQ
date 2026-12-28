@@ -13,13 +13,18 @@ function buildLayout(ax){const out=[];ax.forEach((a,i)=>{const n=i+1,nm=axName(n
   ['L','R'].forEach(s=>{const side=s==='L'?'Left':'Right';
    if(a==='S')out.push({id:`A${n}-${s}`,axle:n,side:s,type:'S',label:`${nm} ${side}`});
    else['O','I'].forEach(p=>out.push({id:`A${n}-${s}${p}`,axle:n,side:s,type:'D',pos:p,label:`${nm} ${side} ${p==='O'?'Outer':'Inner'}`}))})});return out}
-function diagram(v,colors={},info=null){const ax=v.axles,H=70+ax.length*62,W=240,f1=n=>n==null?'—':String(Math.round(n*10)/10);
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:320px"><rect x="78" y="14" width="84" height="${H-28}" rx="14" fill="#0A3A70" stroke="#0879D8" stroke-width="2"/><text x="120" y="34" fill="#00D5F2" font-size="10" text-anchor="middle">FRONT ▲</text>`;
- buildLayout(ax).forEach(t=>{const y=46+(t.axle-1)*62,emp=colors[t.id]==='e',c={g:'#20D997',y:'#FFC928',r:'#F04452',w:'#FFFFFF'}[colors[t.id]]||(emp?'none':'#6b7f99'),
-  x=t.side==='L'?(t.type==='S'?50:(t.pos==='O'?22:50)):(t.type==='S'?164:(t.pos==='O'?192:164)),d=info?(info[t.id]||null):null,bad=c==='#F04452'?'#fff':'#9b0014';let txt;
-  if(!info)txt=`<text x="${x+13}" y="${y+26}" font-size="9" text-anchor="middle" fill="#012" font-weight="700">${t.axle}</text>`;
-  else if(!d)txt=`<text x="${x+13}" y="${y+28}" font-size="15" text-anchor="middle" fill="${emp?'#9bb4d6':'#012'}" font-weight="700">+</text>`;
-  else{const tx=f1(d.tread),px=d.psi==null?'—':String(Math.round(d.psi));txt=`<text x="${x+13}" y="${y+19}" font-size="${tx.length>3?9:10.5}" text-anchor="middle" fill="${d.tbad?bad:'#012'}" font-weight="800">${tx}</text><line x1="${x+5}" x2="${x+21}" y1="${y+24}" y2="${y+24}" stroke="#012" stroke-opacity=".35"/><text x="${x+13}" y="${y+37}" font-size="9.5" text-anchor="middle" fill="${d.pbad?bad:'#012'}" font-weight="700">${px}</text>`}
-  s+=`<g onclick="posTap('${v.id||''}','${t.id}')" style="cursor:pointer"><rect x="${x}" y="${y}" width="26" height="44" rx="7" fill="${c}" stroke="${emp?'#9bb4d6':'#fff'}" stroke-opacity="${emp?1:.4}" ${emp?'stroke-dasharray="3 3"':''}/>${txt}</g>`});
+/* Blueprint truck map (top view). Each wheel: top = tread (mm), bottom = pressure (PSI). */
+function diagram(v,colors={},info=null){const ax=v.axles,n=ax.length,ay=i=>i?412+(i-1)*156:92,H=Math.max(ay(n-1),270)+190,f1=x=>x==null?'—':String(Math.round(x*10)/10),
+ ln=(d,w=2,o=1)=>`<path d="${d}" fill="none" stroke="#e8f4ff" stroke-width="${w}" opacity="${o}"/>`,box=(x,y,w,h,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="#fff" fill-opacity=".08" stroke="#e8f4ff" stroke-width="2"/>`;
+ let s=`<svg viewBox="0 0 360 ${H}" width="100%" style="max-width:420px"><defs><pattern id="bpg" width="30" height="30" patternUnits="userSpaceOnUse">${ln('M30 0H0V30',1,.18)}</pattern></defs><rect x="1" y="1" width="358" height="${H-2}" rx="22" fill="#0f4c8f"/><rect x="1" y="1" width="358" height="${H-2}" rx="22" fill="url(#bpg)" stroke="#cfe6ff" stroke-width="2"/><text x="180" y="23" fill="#cfe6ff" font-size="13" text-anchor="middle">Front ▲</text>`;
+ s+=ln(`M156 248V${H-30}H168V248M192 248V${H-30}H204V248`)+[272,318,H-80,H-42].map(y=>ln(`M156 ${y}H204`)).join('')+ln('M183 248V'+(H-90),1,.6);
+ s+=`<path d="M112 68Q112 38 146 38H214Q248 38 248 68V238Q248 248 238 248H122Q112 248 112 238Z" fill="#fff" fill-opacity=".1" stroke="#e8f4ff" stroke-width="2"/>`+ln('M124 72Q180 54 236 72L226 100H134Z')+ln('M112 110H248M180 110V248',1,.7)+box(128,150,40,52,9)+box(192,150,40,52,9)+`<circle cx="142" cy="127" r="12" fill="none" stroke="#e8f4ff" opacity=".7"/>`;
+ s+=box(114,286,34,74,9)+box(212,292,32,46,5)+ln('M108 324H156')+`<rect x="62" y="272" width="46" height="94" rx="9" fill="#d7dee9" stroke="#fff" stroke-width="2"/><text x="85" y="324" font-size="16" text-anchor="middle" fill="#012">–</text><text x="85" y="382" font-size="12" font-weight="700" text-anchor="middle" fill="#fff">Stepney</text>`;
+ ax.forEach((a,i)=>{const y=ay(i),S=a==='S';s+=ln(`M${S?100:80} ${y+58}H${S?260:280}M${S?100:80} ${y+66}H${S?260:280}`,1,.6);if(i&&a==='D')s+=`<circle cx="180" cy="${y+62}" r="28" fill="#2a63a3" stroke="#e8f4ff" stroke-width="2"/>`});
+ buildLayout(ax).forEach(t=>{const y=ay(t.axle-1),emp=colors[t.id]==='e',c={g:'#22d693',y:'#FFC928',r:'#ff6b78',w:'#FFFFFF'}[colors[t.id]]||(emp?'#ffffff14':'#d7dee9'),L=t.side==='L',
+  x=t.type==='S'?(L?46:254):t.pos==='O'?(L?18:278):(L?84:212),m=x+32,d=info?info[t.id]||null:null,ink=emp?'#fff':'#061522',
+  T=(yy,val,col,sz=18)=>`<text x="${m}" y="${y+yy}" font-size="${sz}" text-anchor="middle" fill="${col}" font-weight="800">${val}</text>`;
+  const txt=!info?T(70,t.axle,ink):!d?T(70,'+',ink,24):T(42,f1(d.tread),d.tbad?'#8d0012':ink)+`<path d="M${x+13} ${y+62}H${x+51}" stroke="#061522" stroke-opacity=".3"/>`+T(98,d.psi==null?'—':Math.round(d.psi),d.pbad?'#8d0012':ink);
+  s+=`<g onclick="posTap('${v.id||''}','${t.id}')" style="cursor:pointer"><rect x="${x}" y="${y}" width="64" height="124" rx="12" fill="${c}" stroke="#fff" stroke-width="2" ${emp?'stroke-dasharray="5 4"':''}/>${txt}</g>`});
  return s+'</svg>'}
 const normReg=r=>r.toUpperCase().replace(/[^A-Z0-9]/g,'');

@@ -13,10 +13,10 @@ function shrink(file,max=800){return new Promise(ok=>{const im=new Image();im.on
 async function persist(){if(!ins.id){ins.id=await DB.nextId('INS',6);ins.created=new Date().toISOString()}ins.updated=new Date().toISOString();await DB.put('inspections',ins)}
 window.insBack=()=>{if(!ins)return false;if(step===3){step=2;render();return true}if(step===2){step=1;render();return true}return false};
 
-async function inspection(arg){if(arg){const d=await DB.get('inspections',arg);if(!d||d.status!=='Draft')return go('history');ins=d;step=2}else if(!ins)step=1;render()}
+async function inspection(arg){if(arg){const d=await DB.get('inspections',arg);if(!d||d.status!=='Draft')return go('history');ins=d;step=2}else{if(ins&&insPre&&ins.vehicleId!==insPre){if(ins.entries.length)await persist();ins=null}if(!ins)step=1}render()}
 const render=()=>step===1?stepVehicle():step===2?stepTyres():stepForm();
 
-async function stepVehicle(){const tyAll=await DB.all('tyres'),vs=(await DB.all('vehicles')).filter(v=>v.active!==false),drafts=(await DB.all('inspections')).filter(i=>i.status==='Draft').sort((a,b)=>b.id.localeCompare(a.id));
+async function stepVehicle(){const tyAll=await DB.all('tyres'),vs=(await DB.all('vehicles')).filter(v=>v.active!==false),drafts=(await DB.all('inspections')).filter(i=>i.status==='Draft').sort((a,b)=>String(b.created||b.date||'').localeCompare(String(a.created||a.date||'')));
   const pre=(ins&&ins.vehicleId)||insPre;insPre='';
   $('#view').innerHTML=`<h2>New Inspection</h2><div class="mut">Step 1 of 4 · Select vehicle</div><form id="s1" class="card"><label>Vehicle Registration Number *</label><select id="iv" required>${vOpts(vs,tyAll,pre)}</select>
   <label>Vehicle Model</label><input id="im" readonly><div class="row"><div><label>Current KM Reading *</label><input id="ik" type="number" min="0" step="any" inputmode="decimal" required></div><div><label>Engine Hours Meter</label><input id="ih" type="number" min="0" step="0.1" inputmode="decimal"></div></div>
@@ -77,7 +77,7 @@ async function finishIns(){ins.remarks=$('#sr').value.trim();if(!ins.entries.len
   ins.remarks=ins.remarks||'';let id;try{if(!ins.id)await persist();id=await Logic.completeInspection(ins)}catch(x){return toast(x.message)}ins=null;step=1;toast('Inspection completed');go('inspection-view/'+id)}
 
 async function inspHistory(){$('#view').innerHTML=`<h2>Inspection History</h2><input id="hq" placeholder="Search vehicle, tyre ID, inspector, brand" value="${esc(hf.q)}"><div class="row" style="margin-top:10px"><select id="hc">${['All',...CONDS].map(c=>`<option ${c===hf.c?'selected':''}>${c}</option>`).join('')}</select><input id="hd" type="date" value="${hf.d}"></div><div id="hl" style="margin-top:12px"></div>`;
-  const all=(await DB.all('inspections')).sort((a,b)=>b.id.localeCompare(a.id));
+  const all=(await DB.all('inspections')).sort((a,b)=>String(b.created||b.date||'').localeCompare(String(a.created||a.date||'')));
   const draw=()=>{const q=hf.q.toLowerCase(),l=all.filter(i=>(!q||[i.vehicleReg,vCodeOfReg(i.vehicleReg),i.inspector,...i.entries.flatMap(e=>[e.tyreId,e.brand])].join(' ').toLowerCase().includes(q))&&(hf.c==='All'||i.entries.some(e=>e.condition===hf.c))&&(!hf.d||(i.dateTime||'').slice(0,10)===hf.d));
    $('#hl').innerHTML=l.length?l.map(i=>{const w=i.entries.reduce((m,e)=>Math.max(m,CONDS.indexOf(e.condition)),-1);return`<div class="card veh" onclick="go('inspection-view/${i.id}')"><div><b style="color:var(--cyan)">${i.id}</b> · ${vLabelId(i.vehicleId,i.vehicleReg)}<div class="mut">${fmt(i.dateTime)} · ${esc(i.inspector)}</div><div class="mut">${i.entries.length} tyre(s)</div></div><div style="text-align:right"><span class="pill ${i.status==='Draft'?'y':'g'}">${i.status}</span>${w>=0?`<br><span class="pill ${condCls(CONDS[w])}" style="margin-top:4px">Worst: ${CONDS[w]}</span>`:''}</div></div>`}).join(''):'<div class="card mut">No inspections found.</div>'};
   $('#hq').oninput=e=>{hf.q=e.target.value;draw()};$('#hc').onchange=e=>{hf.c=e.target.value;draw()};$('#hd').onchange=e=>{hf.d=e.target.value;draw()};draw()}

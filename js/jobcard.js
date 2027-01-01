@@ -13,11 +13,11 @@ const jOpen=j=>['Scheduled','In Progress'].includes(j.status);
 
 /* Card shown at the top of the tyre profile (tap a wheel in the vehicle map) */
 async function findingsCard(t){const r=await latestEntry(t.id);if(!r)return'<div class="card mut">No completed inspection for this tyre yet. Findings will appear here after an inspection.</div>';
-  const {i,e}=r,pr=problemsOf(e),jobs=(await DB.all('maintenance')).filter(j=>j.tyreId===t.id),open=jobs.find(j=>jOpen(j)),last=jobs.filter(j=>j.status==='Completed').sort((a,b)=>b.id.localeCompare(a.id))[0],mm=x=>x==null?'–':x;
+  const {i,e}=r,pr=problemsOf(e),jobs=(await DB.all('maintenance')).filter(j=>j.tyreId===t.id),open=jobs.find(j=>jOpen(j)),last=jobs.filter(j=>j.status==='Completed').sort((a,b)=>String(b.created||b.date||'').localeCompare(String(a.created||a.date||'')))[0],mm=x=>x==null?'–':x;
   const col={g:'var(--ok)',y:'var(--warn)',r:'var(--bad)',n:'var(--mut)'}[condCls(e.condition)];
   return`<div class="card" style="border-left:5px solid ${col}"><div style="display:flex;justify-content:space-between;gap:8px"><b>Latest Inspection</b><span class="pill ${condCls(e.condition)}">${esc(e.condition)}</span></div>
   <div class="mut"><span style="color:var(--cyan);cursor:pointer" onclick="go('inspection-view/${i.id}')">${i.id}</span> · ${fmt(i.dateTime)} · ${esc(i.inspector)} · ${i.km} KM</div>
-  ${stdFor(e.size)?`<div class="mut" style="margin-top:6px">Company standard (${esc(e.size)}): ${stdLine(stdFor(e.size))}</div>`:''}<div class="mut" style="margin-top:6px">Tread: ${mm(e.treadCurrent)} mm (previous ${mm(e.treadPrevious)} mm)${e.pressure!=null&&e.pressure!==''?' · '+e.pressure+' PSI':''}</div>
+  ${stdFor(e.size)?`<div class="mut" style="margin-top:6px">Company standard (${esc(e.size)}): ${stdLine(stdFor(e.size))}</div>`:''}<div class="mut" style="margin-top:6px">Tread: ${mm(e.treadCurrent)} (previous ${mm(e.treadPrevious)})${e.pressure!=null&&e.pressure!==''?' · '+e.pressure+' PSI':''}</div>
   <h3 style="margin:12px 0 6px">${pr.length?'Problems Identified':'No problem identified'}</h3>${pr.map(x=>`<div style="padding:4px 0">⚠️ ${esc(x)}</div>`).join('')}
   ${(e.photos||[]).map(s=>`<img class="photo" style="max-width:100px;display:inline-block;margin:8px 6px 0 0" src="${s}">`).join('')}
   ${open?`<br><button class="btn" style="margin-top:10px" onclick="go('jobcard/${open.id}')">Open Job Card ${open.id}</button>`:pr.length?`<br><button class="btn" style="margin-top:10px" onclick="createJobCard('${t.id}')">Create Job Card</button>`:''}

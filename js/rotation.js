@@ -1,6 +1,6 @@
 /* Phase 4: tyre rotation. A tyre keeps its permanent ID; positions change and every move is kept as a new fitment record. */
 async function rotation(arg){
-  const vs=(await DB.all('vehicles')).filter(v=>v.active!==false),ty=await DB.all('tyres'),rts=(await DB.all('rotations')).sort((a,b)=>b.id.localeCompare(a.id));
+  const vs=(await DB.all('vehicles')).filter(v=>v.active!==false),ty=await DB.all('tyres'),rts=(await DB.all('rotations')).sort((a,b)=>String(b.created||b.date||'').localeCompare(String(a.created||a.date||'')));
   const hist=rts.length?rts.map(r=>`<div class="card"><b style="color:var(--purple)">${r.id}</b> · ${vLabelId(r.vehicleId,r.reg)}<div class="mut">${fmt(r.date)} · ${r.km} KM · ${r.hours} hrs · ${esc(r.technician)}</div>${r.moves.map(m=>`<div><span style="cursor:pointer;color:var(--cyan)" onclick="go('tyre/${m.tyreId}')">${m.tyreId}</span>: ${esc(m.fromLabel)} → ${esc(m.toLabel)}</div>`).join('')}${r.remarks?`<div class="mut">${esc(r.remarks)}</div>`:''}</div>`).join(''):'<div class="card mut">No rotations recorded yet.</div>';
   $('#view').innerHTML='<h2>Tyre Rotation</h2>'+(!vs.length?'<div class="card mut">Add a vehicle first.</div>':`<form id="rtf" class="card">
   <label>Vehicle Registration Number *</label><select id="rtv" required>${vOpts(vs,ty,arg)}</select>

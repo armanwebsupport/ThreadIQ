@@ -1,0 +1,12 @@
+/* Size + tread depth report, aur minimize ke baad wahi screen */
+async function sizeReport(){const ty=await DB.all('tyres'),sizes=[...new Set(ty.map(t=>t.size).filter(Boolean))].sort();
+  $('#view').innerHTML=`<h2>Tyre Size + Tread Report</h2><div class="card"><label>Tyre size</label><select id="zs">${sizes.map(s=>`<option>${esc(s)}</option>`).join('')}</select><label>Tread depth (mm) ya usse kam</label><input id="zd" type="number" step="0.1" inputmode="decimal"><button class="btn" id="zg">Report banao</button></div><div id="zo"></div>`;
+  $('#zg').onclick=async()=>{const z=$('#zs').value,max=$('#zd').value===''?null:+$('#zd').value,vs=await DB.all('vehicles'),last={};
+    for(const i of await DB.all('inspections'))if(i.status==='Completed')for(const e of i.entries){const d=i.dateTime||i.completedAt||'';if(d>(last[e.tyreId]||''))last[e.tyreId]=d}
+    const rows=(await DB.all('tyres')).filter(t=>t.size===z&&(max==null||(t.currentTread!=null&&t.currentTread!==''&&+t.currentTread<=max))).sort((a,b)=>a.currentTread-b.currentTread).map(t=>{const v=vs.find(v=>v.id===t.vehicleId);return[t.brand||'-',t.noSerial?t.id:(t.serial||t.id),t.currentTread??'-',v?v.reg+(v.code?' ('+v.code+')':''):'Not fitted',last[t.id]?last[t.id].slice(0,10):'-']});
+    const cols=['Brand','Tyre serial no.','Depth (mm)','Fitted vehicle','Last inspection'],title=`Tyres ${z}${max==null?'':' - tread '+max+' mm or below'}`,name='threadiq-size-report';
+    $('#zo').innerHTML=`<h3>${rows.length} tyre(s)</h3><div class="row"><button class="btn sec" id="zp">Download PDF</button><button class="btn sec" id="zc">Download CSV</button></div><div style="overflow-x:auto"><table style="white-space:nowrap;font-size:.8rem"><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td style="padding:6px">${esc(String(c))}</td>`).join('')}</tr>`).join('')}</table></div>`;
+    $('#zp').onclick=()=>shareFile(name+'.pdf',pdfOf(title,rows.length+' tyres',cols,rows),'application/pdf',true);
+    $('#zc').onclick=()=>shareFile(name+'.csv',csvOf(cols,rows),'text/csv')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;localStorage.setItem('tiq_last',JSON.stringify({h:location.hash,at:Date.now()}));if(ins&&ins.entries.length)persist().catch(()=>{})});
+try{const l=JSON.parse(localStorage.getItem('tiq_last'));if(!location.hash&&l&&l.h&&Date.now()-l.at<18e5)history.replaceState(null,'',l.h.startsWith('#inspection')&&!l.h.includes('view')?'#history':l.h)}catch(e){}

@@ -4,7 +4,7 @@ const MSTAT=['Scheduled','In Progress','Completed','Cancelled'],mCls={'Scheduled
 let mFilter='Open';
 const mOpen=j=>['Scheduled','In Progress'].includes(j.status),mLate=j=>mOpen(j)&&j.dueDate&&j.dueDate<today();
 async function maintenance(){
-  const js=(await DB.all('maintenance')).sort((a,b)=>b.id.localeCompare(a.id));
+  const js=(await DB.all('maintenance')).sort((a,b)=>String(b.created||b.date||'').localeCompare(String(a.created||a.date||'')));
   $('#view').innerHTML=`<h2>Maintenance</h2><button class="btn" onclick="go('maintenance-add')">+ New Maintenance Job</button><div class="chips" style="margin-top:12px">${['Open','Completed','All'].map(f=>`<span class="chip ${f===mFilter?'d':''}" onclick="mFilter='${f}';maintenance()">${f} (${js.filter(j=>f==='All'||(f==='Open'?mOpen(j):j.status===f)).length})</span>`).join('')}</div><div id="ml"></div>`;listFilter('#ml','Search job card, vehicle number / code, tyre');
   const l=js.filter(j=>mFilter==='All'||(mFilter==='Open'?mOpen(j):j.status===mFilter));
   $('#ml').innerHTML=l.length?l.map(j=>`<div class="card" style="cursor:pointer" onclick="go('jobcard/${j.id}')"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(j.type)}</b> <span class="mut">${j.id}</span><div class="mut">${[vTxtId(j.vehicleId,j.reg),j.tyreId].filter(Boolean).map(esc).join(' · ')}</div></div><div style="text-align:right"><span class="pill ${mCls[j.status]}">${j.status}</span>${mLate(j)?'<br><span class="pill r" style="margin-top:4px">Overdue</span>':''}</div></div>

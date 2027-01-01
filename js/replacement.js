@@ -2,7 +2,7 @@
 const AFTER_STATUS=['Removed','Spare','Under Repair','Scrapped'];
 const tyDesc=t=>t?`${t.brand} ${t.model||''} · ${t.size} · S/N ${t.serial}`:'';
 async function replacement(arg){
-  const vs=(await DB.all('vehicles')).filter(v=>v.active!==false),ty=await DB.all('tyres'),store=ty.filter(t=>!t.vehicleId&&['New','Spare'].includes(t.status)),rps=(await DB.all('replacements')).sort((a,b)=>b.id.localeCompare(a.id));
+  const vs=(await DB.all('vehicles')).filter(v=>v.active!==false),ty=await DB.all('tyres'),store=ty.filter(t=>!t.vehicleId&&['New','Spare'].includes(t.status)),rps=(await DB.all('replacements')).sort((a,b)=>String(b.created||b.date||'').localeCompare(String(a.created||a.date||'')));
   const hist=rps.length?rps.map(r=>`<div class="card"><b style="color:var(--cyan)">${r.id}</b> · ${vLabelId(r.vehicleId,r.reg)} · ${esc(r.positionLabel)}<div><span style="cursor:pointer" onclick="go('tyre/${r.oldTyreId}')">${r.oldTyreId}</span> → <span style="cursor:pointer;color:var(--ok)" onclick="go('tyre/${r.newTyreId}')">${r.newTyreId}</span></div><div class="mut">${fmt(r.date)} · ${r.km} KM · ${r.hours} hrs · ${esc(r.reason)} · ${esc(r.technician)}</div>${r.remarks?`<div class="mut">${esc(r.remarks)}</div>`:''}</div>`).join(''):'<div class="card mut">No replacements recorded yet.</div>';
   $('#view').innerHTML='<h2>Tyre Replacement</h2>'+(!vs.length?'<div class="card mut">Add a vehicle first.</div>':`<form id="rpf" class="card">
   <label>Vehicle Registration Number *</label><select id="rpv" required>${vOpts(vs,ty,arg)}</select>

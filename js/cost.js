@@ -2,7 +2,7 @@
 const inr=(n,d=0)=>(n==null||n===''||isNaN(+n))?'—':'₹'+(+n).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
 const numF=id=>{const el=$('#'+id);if(!el)return null;const x=el.value.trim().replace(/[,₹\s]/g,'');return x===''||isNaN(+x)?null:+x};
 const kvRow=(k,v)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #1b3f70"><span class="mut">${k}</span><b style="text-align:right">${v}</b></div>`;
-function tyreCost(t,jobs){const hv=x=>x!=null&&x!=='',price=hv(t.price)?+t.price:null,rep=(jobs||[]).filter(j=>j.tyreId===t.id&&j.status==='Completed'&&hv(j.cost)).reduce((a,j)=>a+ +j.cost,0),salv=hv(t.salvage)?+t.salvage:0;return{price,rep,salv,total:price==null?null:price+rep-salv}}
+function tyreCost(t,jobs){const hv=x=>x!=null&&x!=='',price=hv(t.price)?+t.price:null,rep=(jobs||[]).filter(j=>j.tyreId===t.id&&j.status==='Completed'&&hv(j.cost)).reduce((a,j)=>a+ +j.cost,0)+(t.retreads||[]).reduce((a,r)=>a+ +(r.cost||0),0),salv=hv(t.salvage)?+t.salvage:0;return{price,rep,salv,total:price==null?null:price+rep-salv}}
 /* tread wear: initial tread (or first inspection) -> latest inspection, against the KM the tyre had run at that point */
 function wearOf(t,L,ins){const pts=[];(ins||[]).filter(i=>i.status==='Completed').forEach(i=>{const e=(i.entries||[]).find(x=>x.tyreId===t.id);if(!e||e.treadCurrent==null||e.treadCurrent==='')return;const d=String(i.dateTime).slice(0,10);let run=0,found=false;
     for(const s of L.stints){if(s.f.vehicleId===i.vehicleId&&d>=s.fromDate&&(s.open||d<=s.toDate)){run+=(i.km!=null&&s.fromKm!=null)?Math.max(0,i.km-s.fromKm):0;found=true;break}run+=s.km}

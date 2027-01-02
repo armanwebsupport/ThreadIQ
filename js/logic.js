@@ -7,7 +7,7 @@ const closeOpenFits=async(x,tid,date,v,reason)=>{for(const f of(await x.all('fit
 async function fitIn(x,t,v,pid,date,via){
   if((await x.byVehicle(v.id)).some(o=>o.positionId===pid&&o.id!==t.id))throw new Error('This position is not empty');
   await x.put('fitments',{id:await x.nextId('FT',5),tyreId:t.id,vehicleId:v.id,positionId:pid,fromDate:date,fromKm:v.odo,fromHours:v.hours,toDate:null,toKm:null,reason:'',...(via?{via}:{})});
-  t.vehicleId=v.id;t.positionId=pid;t.status='In-Service';t.installDate=date;addEvent(t,'Fitted',`Fitted on ${vTxt(v)} – ${posLabel(v,pid)}`,date);await x.put('tyres',t)}
+  t.stepneyOf=null;t.vehicleId=v.id;t.positionId=pid;t.status='In-Service';t.installDate=date;addEvent(t,'Fitted',`Fitted on ${vTxt(v)} – ${posLabel(v,pid)}`,date);await x.put('tyres',t)}
 
 /* ---------- automatic tyre signal (green / yellow / red) ---------- */
 const condLevel=c=>['Needs Attention'].includes(c)?1:['Critical','Unserviceable'].includes(c)?2:0;
